@@ -1,0 +1,10 @@
+features,model,rmse_log,mae_log,r2_log_mean,rmse_ugm3,mae_ugm3
+weather,lgbm,0.391,0.286,0.661,55.462,35.104
+weather,rf,0.384,0.278,0.672,54.23,34.151
+weather,ridge,0.444,0.33,0.56,62.344,40.509
+weather+fires,lgbm,0.392,0.285,0.659,54.828,34.652
+weather+fires,rf,0.383,0.276,0.674,53.864,33.728
+weather+fires,ridge,0.439,0.324,0.571,61.066,39.635
+weather+fires+downwind,lgbm,0.391,0.282,0.661,54.893,34.356
+weather+fires+downwind,rf,0.383,0.275,0.673,54.258,33.707
+weather+fires+downwind,ridge,0.437,0.321,0.575,60.887,39.381

@@ -1,0 +1,15 @@
+pandas>=2.2
+pyarrow
+numpy
+xarray
+netcdf4
+cdsapi>=0.7
+rasterio
+pyyaml
+requests
+matplotlib
+scikit-learn
+lightgbm
+shap
+jupyter
+tabulate

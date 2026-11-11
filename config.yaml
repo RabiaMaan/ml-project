@@ -1,0 +1,19 @@
+period: {start: "2019-05-01", end: "2025-02-28"}
+timezone_offset_hours: 5          # PKT = UTC+5
+bbox: {north: 37, west: 66, south: 22, east: 79}   # 300 km around all stations incl. Karachi, Indian Punjab and Haryana
+stations:                          # approximate, verify against AirNow site metadata
+  Lahore:    {lat: 31.560, lon: 74.336}
+  Islamabad: {lat: 33.715, lon: 73.115}
+  Peshawar:  {lat: 34.010, lon: 71.549}
+  Karachi:   {lat: 24.842, lon: 67.008}
+pm25: {min_valid_hours: 18, min: 0, max: 1500}
+fires:
+  rings_km: [50, 150, 300]
+  lags_days: [0, 1, 2, 3]
+  sector_halfwidth_deg: [45, 60]
+  persistent_days_per_year: 10
+exclude: {Lahore: [["2021-10-21", "2021-12-07"]]}
+# wind level used to define upwind/downwind sectors in 04_features.py:
+# "100" = 100 m wind from the Open-Meteo ERA5 archive (interim, 03b_met_openmeteo.py)
+# "925" = 925 hPa wind from the direct Copernicus download (final, 03_era5.py)
+transport_wind_level: "925"

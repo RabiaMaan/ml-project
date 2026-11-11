@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.nc
+
+# raw, interim and processed data stay out of the repo; provenance notes are kept
+data/raw/*
+!data/raw/*/
+data/raw/*/*
+!data/raw/*/SOURCE.md
+data/interim/
+data/processed/
