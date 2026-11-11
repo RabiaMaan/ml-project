@@ -1,0 +1,5 @@
+station,mean,median,std,skew_raw,skew_log
+Islamabad,52.68,40.79,35.64,1.71,0.1
+Karachi,49.86,34.54,35.46,1.43,0.14
+Lahore,123.83,88.83,97.05,1.46,-0.08
+Peshawar,82.21,64.46,60.48,2.43,-0.11

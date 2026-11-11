@@ -1,0 +1,10 @@
+features,model,rmse_log_train,rmse_log_test,r2_log_train_mean,r2_log_test_mean,rmse_gap
+weather,lgbm,0.266,0.388,0.847,0.668,0.122
+weather,rf,0.205,0.383,0.909,0.674,0.178
+weather,ridge,0.425,0.444,0.61,0.559,0.019
+weather+fires,lgbm,0.259,0.389,0.854,0.665,0.13
+weather+fires,rf,0.193,0.383,0.919,0.673,0.19
+weather+fires,ridge,0.416,0.44,0.626,0.569,0.024
+weather+fires+downwind,lgbm,0.251,0.388,0.864,0.666,0.137
+weather+fires+downwind,rf,0.186,0.385,0.925,0.669,0.199
+weather+fires+downwind,ridge,0.409,0.439,0.638,0.572,0.03

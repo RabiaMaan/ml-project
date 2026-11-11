@@ -5,46 +5,20 @@ E2 met normalisation        : weather features resampled from the station's own 
                               observed values, then at zero), so the share is free of weather variability.
 E3 zero-upwind baseline     : model-free. Observed PM2.5 on days with no upwind fires within 150 km (lags 0-1),
                               stratified by blh_min tercile, vs. all days.
-Models for E1/E2 are trained leave-one-season-out, so every share is on a season the model never saw.
+Models for E1/E2 are trained leave-one-season-out with the hyperparameters chosen in 06_models.py, so every
+share is on a season the model never saw.
 Writes results/fire_share_three_estimators.csv and results/fire_share_worst20.csv.
 """
 from pathlib import Path
-import numpy as np, pandas as pd, yaml
-from sklearn.linear_model import RidgeCV
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
-import lightgbm as lgb
+import numpy as np, pandas as pd
+from common import load_smog_table, make, tuned_params, WEATHER, CAL
 
-cfg = yaml.safe_load(open("config.yaml"))
-LVL = cfg.get("transport_wind_level", "925"); HW = 45
 NBOOT, NDRAW, rng = 300, 40, np.random.default_rng(0)
 out = Path("results"); out.mkdir(exist_ok=True)
-
-df = pd.read_parquet("data/processed/station_day.parquet")
-df = df[df.smog_season].copy()
-fire_cols = [c for c in df.columns if c.startswith("fire_")]
-df = df.dropna(subset=fire_cols).reset_index(drop=True)
-df["wdir_sin"] = np.sin(np.radians(df[f"wdir_from{LVL}"])); df["wdir_cos"] = np.cos(np.radians(df[f"wdir_from{LVL}"]))
-for st in cfg["stations"]:
-    df[f"st_{st}"] = (df.station == st).astype(int)
-WEATHER = ["blh_mean", "blh_min", "t2m", "rh", "rain_mm", "ws10", f"ws{LVL}", "wdir_sin", "wdir_cos"]
-CAL = ["day_of_season", "weekday"] + [f"st_{s}" for s in cfg["stations"]]
-UP = [c for c in fire_cols if c.startswith("fire_up_") and c.endswith(f"_w{HW}_n")]
-UPF = [c for c in fire_cols if c.startswith("fire_up_") and c.endswith(f"_w{HW}_frp")]
-FIRE = []
-for c in UP + UPF:
-    df["log_" + c] = np.log1p(df[c]); FIRE.append("log_" + c)
+df, FIRE, _ = load_smog_table()
+UP = [c[4:] for c in FIRE if c.endswith("_n")]
 COLS = WEATHER + CAL + FIRE
-df["week"] = df.station + "_" + df.date.dt.strftime("%G-%V")      # station-week blocks for the bootstrap
 y = df.log_pm25.values
-
-
-def make(name):
-    if name == "ridge":
-        return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 30)))
-    return lgb.LGBMRegressor(n_estimators=600, learning_rate=0.03, num_leaves=15, min_child_samples=20,
-                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0,
-                             random_state=0, verbose=-1)
 
 
 def block_ci(frame, stat):
@@ -65,7 +39,7 @@ for mname in ("ridge", "lgbm"):
         tr, te = df.season != s, df.season == s
         if te.sum() < 30:
             continue
-        m = make(mname).fit(df.loc[tr, COLS].values, y[tr])
+        m = make(mname, tuned_params(mname, s)).fit(df.loc[tr, COLS].values, y[tr])   # same hyperparameters as 06
         T = df[te].copy()
         X1 = T[COLS].copy(); X0 = X1.copy(); X0[FIRE] = 0.0
         T["e1_fire"], T["e1_nofire"] = np.exp(m.predict(X1.values)), np.exp(m.predict(X0.values))

@@ -1,0 +1,16 @@
+subset,distribution,n,log_likelihood,aic
+all stations,normal,2624,-15478.4,30960.9
+all stations,lognormal,2624,-14843.9,29691.7
+all stations,gamma,2624,-14864.3,29732.6
+Lahore,normal,666,-4033.1,8070.1
+Lahore,lognormal,666,-4039.8,8083.5
+Lahore,gamma,666,-4003.2,8010.4
+Islamabad,normal,710,-3632.0,7268.0
+Islamabad,lognormal,710,-3558.9,7121.7
+Islamabad,gamma,710,-3556.9,7117.7
+Peshawar,normal,693,-3964.0,7932.0
+Peshawar,lognormal,693,-3805.3,7614.6
+Peshawar,gamma,693,-3826.9,7657.8
+Karachi,normal,555,-2813.2,5630.3
+Karachi,lognormal,555,-2862.6,5729.2
+Karachi,gamma,555,-2807.0,5618.1

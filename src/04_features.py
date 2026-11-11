@@ -50,4 +50,12 @@ for st, c in cfg["stations"].items():
 
 fx = pd.DataFrame(rows)
 fx.to_parquet("data/interim/fire_features.parquet", index=False)
-print(fx.shape)
+ncol = [c for c in fx.columns if c.endswith("_n")]
+log = {"station_days": len(fx), "feature_columns": len(fx.columns) - 2, "sector_wind": WDIR,
+       "days_missing_wind_on_a_lag_day": int(fx[ncol].isna().any(axis=1).sum()),
+       "days_complete": int(fx[ncol].notna().all(axis=1).sum()),
+       "days_with_zero_fires_all_rings_lag0": int((fx[[c for c in ncol if "_all_" in c and "_l0_" in c]].sum(axis=1) == 0).sum())}
+for st in cfg["stations"]:
+    log[f"days_{st}"] = int((fx.station == st).sum())
+pd.Series(log).to_csv("data/interim/log_features.csv")
+print(fx.shape); print(pd.Series(log).to_string())

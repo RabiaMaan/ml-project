@@ -35,19 +35,28 @@ python src/03b_met_openmeteo.py    # interim weather from the Open-Meteo ERA5 ar
 python src/03_era5.py              # final weather: direct CDS download (slow) -> met_daily.parquet
 python src/04_features.py          # upwind/downwind ring and lag fire features
 python src/05_merge.py             # data/processed/station_day.parquet and .csv
-python src/06_models.py            # leave-one-season-out ridge / RF / LightGBM, SHAP, placebo -> results/
+python src/00_eda.py               # exploratory analysis: coverage, gaps, distributions, correlations -> results/eda/
+python src/06_models.py            # LOSO ridge / RF / LightGBM with nested season-blocked tuning, baselines,
+                                   # train-vs-test gap, learning curve, SHAP, placebo -> results/
 python src/07_attribution.py       # three fire-share estimators with weekly block bootstrap -> results/
+python src/09_diagnostics.py       # logistic hazardous-day model, MLE and residual normality, mutual
+                                   # information, gradient-descent check, error analysis -> results/
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```
 `config.yaml` key `transport_wind_level` selects the wind that defines the upwind sector:
 "100" (100 m wind, interim Open-Meteo layer) or "925" (925 hPa, final ERA5 layer).
-Each script reads config.yaml and writes a log_*.csv of rows removed per step.
+Each processing script reads config.yaml and writes a log_*.csv of rows kept and removed per step
+(data/interim/log_pm25, log_fires, log_met, log_features, log_merge). `src/common.py` holds the shared
+feature definitions, model factory and the season-blocked tuner used by 06, 07 and 09.
 Raw data is never edited and stays out of git.
 
 ## Modelling rules
-Validate with leave-one-season-out on the `season` column, never a random split.
-Models: ridge on log PM2.5, random forest, LightGBM with SHAP.
+Validate with leave-one-season-out on the `season` column, never a random split; hyperparameters are
+chosen inside each fold by a second season-blocked split of the training seasons, so no held-out season
+touches model selection. Skill is reported against climatology and persistence baselines, next to the
+training error. Models: ridge on log PM2.5, random forest, LightGBM with SHAP; logistic regression for
+hazardous days. Predictions are back-transformed with Duan's smearing factor.
 Fire share via three estimators: zero-fire counterfactual, met normalisation,
 zero-upwind baseline; 95% CIs from a weekly block bootstrap.
 Checks: downwind placebo near zero, effect decays with lag, control city (Karachi).
