@@ -43,6 +43,10 @@ python src/09_diagnostics.py       # logistic hazardous-day model, MLE and resid
                                    # information, gradient-descent check, error analysis -> results/
 python src/10_validity_tests.py    # pre-specified pass/fail criteria for placebo, lag, control city -> results/
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
+```
+`notebooks/project_walkthrough.ipynb` loads the processed table and every file in results/ for a read-through;
+it recomputes nothing. Execute it with `jupyter nbconvert --to notebook --execute --inplace notebooks/project_walkthrough.ipynb`.
+```
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```
 `config.yaml` key `transport_wind_level` selects the wind that defines the upwind sector:
