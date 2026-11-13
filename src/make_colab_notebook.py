@@ -12,7 +12,7 @@ import nbformat as nbf
 REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
 SCRIPTS = ["common", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
            "04_features", "05_merge", "00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
-           "08_summary", "make_manifest"]
+           "11_figures", "08_summary", "make_manifest"]
 DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",
         "data/interim/fire_features.parquet", "data/interim/log_pm25.csv", "data/interim/log_fires.csv",
         "data/interim/log_met.csv", "data/interim/log_features.csv", "data/interim/log_merge.csv",
@@ -101,7 +101,7 @@ if RUN_FROM_RAW:
     for s in ("download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries", "04_features", "05_merge"):
         print("=== running", s, flush=True); subprocess.run([sys.executable, f"src/{s}.py"], check=True)''')
 cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, summary.
-for s in ("00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "08_summary"):
+for s in ("00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "11_figures", "08_summary"):
     print("=== running", s, flush=True)
     subprocess.run([sys.executable, f"src/{s}.py"], check=True)
 print("done; results in", ROOT / "results")''')
@@ -152,6 +152,8 @@ r'''display(Image(filename=str(R / "fig_mutual_information.png"), width=650))
 display(pd.read_csv(R / "feature_relevance_mutual_information.csv").head(15))
 display(Image(filename=str(R / "fig_gradient_descent.png"), width=600))
 pd.read_csv(R / "gradient_descent_check.csv")[["iteration", "loss", "max_abs_diff_vs_closed_form"]]''',
+r'''for name in ["fig_fire_share_ci", "fig_placebo_coefficients", "fig_obs_vs_pred", "fig_wind_vs_fires_lahore", "fig_model_metrics"]:
+    display(Image(filename=str(R / f"{name}.png"), width=900))''',
 r'''display(pd.read_csv(R / "worst_predicted_days.csv").head(10))
 print((R / "SUMMARY.md").read_text(encoding="utf-8")[:3000])''',
 ]

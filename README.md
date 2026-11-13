@@ -41,6 +41,7 @@ python src/07_attribution.py       # three fire-share estimators with weekly blo
 python src/09_diagnostics.py       # logistic hazardous-day model, MLE and residual normality, mutual
                                    # information, gradient-descent check, error analysis -> results/
 python src/10_validity_tests.py    # pre-specified pass/fail criteria for placebo, lag, control city -> results/
+python src/11_figures.py           # report figures: shares with CIs, placebo forest plot, obs vs pred, wind vs fires
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 ```
 `notebooks/project_walkthrough.ipynb` loads the processed table and every file in results/ for a read-through;

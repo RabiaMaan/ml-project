@@ -49,6 +49,13 @@ for b in range(B):
 C = pd.DataFrame(boot, columns=COLS)
 ci = lambda s: tuple(np.percentile(s, [2.5, 97.5]))
 col = lambda sec, r, k: f"log_fire_{sec}_r{r}_l{k}_w{HW}_n"
+coef_rows = []
+for sec in ("up", "down"):
+    for r in (50, 150, 300):
+        for k in range(4):
+            lo, hi = ci(C[col(sec, r, k)])
+            coef_rows.append({"sector": sec, "ring_km": r, "lag": k, "coef": pt[col(sec, r, k)], "ci_lo": lo, "ci_hi": hi})
+pd.DataFrame(coef_rows).round(4).to_csv(out / "ridge_fire_coefficients_ci.csv", index=False)
 
 rows = []
 for r in (50, 150, 300):
