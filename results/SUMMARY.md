@@ -332,60 +332,6 @@ Ridge coefficients are per SD of log(1 + fires) on log PM2.5; intervals from a w
 | wdir_cos                    |           0.01  |
 
 ## 7. Diagnostics (09_diagnostics.py)
-### Logistic regression: hazardous days (PM2.5 > 150 µg/m³), leave-one-season-out
-| features      | subset       |    n |   positives |   auc |   average_precision |   log_loss |   brier |   recall@0.5 |   f1@0.5 |
-|:--------------|:-------------|-----:|------------:|------:|--------------------:|-----------:|--------:|-------------:|---------:|
-| weather       | all stations | 2620 |         706 | 0.903 |               0.806 |      0.345 |   0.104 |        0.659 |    0.709 |
-| weather       | Lahore       |  662 |         445 | 0.839 |               0.912 |      0.464 |   0.151 |        0.879 |    0.844 |
-| weather       | Islamabad    |  710 |          44 | 0.714 |               0.138 |      0.216 |   0.057 |        0     |    0     |
-| weather       | Peshawar     |  693 |         195 | 0.785 |               0.577 |      0.478 |   0.161 |        0.379 |    0.465 |
-| weather       | Karachi      |  555 |          22 | 0.695 |               0.098 |      0.203 |   0.038 |        0     |    0     |
-| weather+fires | all stations | 2620 |         706 | 0.905 |               0.816 |      0.341 |   0.103 |        0.67  |    0.713 |
-| weather+fires | Lahore       |  662 |         445 | 0.862 |               0.927 |      0.443 |   0.142 |        0.885 |    0.851 |
-| weather+fires | Islamabad    |  710 |          44 | 0.747 |               0.139 |      0.211 |   0.057 |        0     |    0     |
-| weather+fires | Peshawar     |  693 |         195 | 0.776 |               0.549 |      0.487 |   0.165 |        0.405 |    0.473 |
-| weather+fires | Karachi      |  555 |          22 | 0.698 |               0.107 |      0.205 |   0.038 |        0     |    0     |
-
-Fire terms in the hazardous-day model (log-odds per standard deviation):
-| feature                     |   log_odds_per_sd |   odds_ratio_per_sd |
-|:----------------------------|------------------:|--------------------:|
-| log_fire_up_r50_l0_w45_n    |            -0.197 |               0.821 |
-| log_fire_up_r150_l0_w45_n   |             0.168 |               1.183 |
-| log_fire_up_r300_l0_w45_n   |             0.163 |               1.178 |
-| log_fire_up_r50_l1_w45_n    |            -0.203 |               0.816 |
-| log_fire_up_r150_l1_w45_n   |             0.115 |               1.122 |
-| log_fire_up_r300_l1_w45_n   |             0.192 |               1.212 |
-| log_fire_up_r50_l2_w45_n    |             0.358 |               1.43  |
-| log_fire_up_r150_l2_w45_n   |            -0.087 |               0.916 |
-| log_fire_up_r300_l2_w45_n   |            -0.292 |               0.746 |
-| log_fire_up_r50_l3_w45_n    |            -0.189 |               0.828 |
-| log_fire_up_r150_l3_w45_n   |             0.279 |               1.322 |
-| log_fire_up_r300_l3_w45_n   |             0.276 |               1.318 |
-| log_fire_up_r50_l0_w45_frp  |             0.167 |               1.182 |
-| log_fire_up_r150_l0_w45_frp |            -0.103 |               0.903 |
-| log_fire_up_r300_l0_w45_frp |             0.036 |               1.037 |
-| log_fire_up_r50_l1_w45_frp  |             0.055 |               1.056 |
-| log_fire_up_r150_l1_w45_frp |            -0.119 |               0.888 |
-| log_fire_up_r300_l1_w45_frp |             0.074 |               1.076 |
-| log_fire_up_r50_l2_w45_frp  |            -0.252 |               0.777 |
-| log_fire_up_r150_l2_w45_frp |             0.183 |               1.201 |
-| log_fire_up_r300_l2_w45_frp |             0.448 |               1.565 |
-| log_fire_up_r50_l3_w45_frp  |             0.019 |               1.019 |
-| log_fire_up_r150_l3_w45_frp |            -0.192 |               0.825 |
-| log_fire_up_r300_l3_w45_frp |            -0.374 |               0.688 |
-| log_fire_down_r50_l0_w45_n  |             0.087 |               1.091 |
-| log_fire_down_r150_l0_w45_n |            -0.151 |               0.859 |
-| log_fire_down_r300_l0_w45_n |            -0.07  |               0.933 |
-| log_fire_down_r50_l1_w45_n  |             0.217 |               1.243 |
-| log_fire_down_r150_l1_w45_n |            -0.015 |               0.985 |
-| log_fire_down_r300_l1_w45_n |            -0.082 |               0.921 |
-| log_fire_down_r50_l2_w45_n  |             0.181 |               1.199 |
-| log_fire_down_r150_l2_w45_n |             0.037 |               1.037 |
-| log_fire_down_r300_l2_w45_n |            -0.064 |               0.938 |
-| log_fire_down_r50_l3_w45_n  |             0.207 |               1.23  |
-| log_fire_down_r150_l3_w45_n |            -0.175 |               0.839 |
-| log_fire_down_r300_l3_w45_n |             0.242 |               1.274 |
-
 ### Maximum-likelihood fits to daily PM2.5: AIC by distribution (lower is better)
 | subset       |   gamma |   lognormal |   normal |
 |:-------------|--------:|------------:|---------:|
@@ -417,23 +363,6 @@ Fire terms in the hazardous-day model (log-odds per standard deviation):
 | log_fire_up_r150_l0_w45_frp |                  0.1274 |                               0.0221 |        0.3567 |         0.3613 |
 | log_fire_up_r150_l1_w45_frp |                  0.1237 |                               0.0193 |        0.372  |         0.3798 |
 
-### Ridge by batch gradient descent vs closed form
-|   iteration |     loss |   max_abs_diff_vs_closed_form |
-|------------:|---------:|------------------------------:|
-|           1 | 0.327322 |                      0.190382 |
-|           2 | 0.283705 |                      0.181643 |
-|           5 | 0.224579 |                      0.155912 |
-|          10 | 0.195862 |                      0.129984 |
-|          20 | 0.181493 |                      0.104566 |
-|          50 | 0.173403 |                      0.060025 |
-|         100 | 0.171429 |                      0.025927 |
-|         200 | 0.170943 |                      0.008555 |
-|         500 | 0.17087  |                      0.00235  |
-|        1000 | 0.170868 |                      0.000344 |
-|        2000 | 0.170867 |                      9e-06    |
-|        3000 | 0.170867 |                      0        |
-
-Closed-form objective 0.170867; alpha 123.285; step size 0.0323.
 ### Ten worst-predicted days (LightGBM weather+fires, held out)
 | station   | date       |    obs |   pred_ugm3 |   resid_ugm3 |   resid_log |   blh_min |   ws10 |    rh |   rain_mm |   fire_up_r300_l1_w45_n |   fire_up_r150_l0_w45_n |
 |:----------|:-----------|-------:|------------:|-------------:|------------:|----------:|-------:|------:|----------:|------------------------:|------------------------:|

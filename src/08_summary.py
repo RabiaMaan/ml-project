@@ -89,21 +89,12 @@ imp = csv("lgbm_shap_mean_abs.csv", index_col=0).iloc[:, 0]
 md += ["### LightGBM mean |SHAP| top 15 (log PM2.5 units)", table(imp.head(15).round(3).to_frame("mean_abs_shap"))]
 
 md += ["## 7. Diagnostics (09_diagnostics.py)"]
-LR = csv("logistic_hazard_days.csv")
-md += ["### Logistic regression: hazardous days (PM2.5 > 150 µg/m³), leave-one-season-out",
-       table(LR[["features", "subset", "n", "positives", "auc", "average_precision", "log_loss", "brier", "recall@0.5", "f1@0.5"]], index=False)]
-lc2 = csv("logistic_coefficients.csv")
-md += ["Fire terms in the hazardous-day model (log-odds per standard deviation):",
-       table(lc2[lc2.feature.str.contains("fire_")], index=False)]
 ML = csv("mle_distribution_fit.csv")
 md += ["### Maximum-likelihood fits to daily PM2.5: AIC by distribution (lower is better)",
        table(ML.pivot(index="subset", columns="distribution", values="aic").round(0))]
 md += ["### Normality of ridge held-out residuals", table(csv("residual_normality.csv"), index=False)]
 MI = csv("feature_relevance_mutual_information.csv")
 md += ["### Mutual information with log PM2.5 and with the weather-only residual (bits), top 12", table(MI.head(12), index=False)]
-GD = csv("gradient_descent_check.csv")
-md += ["### Ridge by batch gradient descent vs closed form", table(GD[["iteration", "loss", "max_abs_diff_vs_closed_form"]], index=False),
-       f"Closed-form objective {GD.loss_closed_form.iloc[0]:.6f}; alpha {GD.alpha.iloc[0]:g}; step size {GD.step_size.iloc[0]:.4f}."]
 md += ["### Ten worst-predicted days (LightGBM weather+fires, held out)", table(csv("worst_predicted_days.csv").head(10), index=False)]
 RB = csv("residuals_by_quintile.csv")
 md += ["### Mean held-out residual by quintile of upwind fires (300 km ring, lag 1), Lahore",

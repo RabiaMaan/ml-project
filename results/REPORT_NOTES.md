@@ -44,14 +44,10 @@ Karachi (full table in SUMMARY.md section 2 and results/eda/coverage_by_station_
 - Ridge regression on standardised features (linear regression with L2 penalty): the transparent baseline. The
   penalty is chosen inside every fold by a second leave-one-season-out split of the training seasons, so model
   selection never sees the held-out season (nested cross-validation). The chosen alpha is 123 in every fold: the
-  fire columns are highly collinear and the penalty shrinks them hard. As a check on the optimisation, the same ridge
-  problem is solved by batch gradient descent and matches the closed form to 1e-5 after 2,000 iterations
-  (fig_gradient_descent.png).
+  fire columns are highly collinear and the penalty shrinks them hard.
 - Random forest (bagging) and LightGBM (gradient boosting) as non-linear learners, hyperparameters tuned by the same
   nested season-blocked search (chosen: RF min leaf 3, a third of the features per split; LightGBM 7 leaves, learning rate
   0.03). Interpretation with SHAP (TreeExplainer).
-- Logistic regression for a hazardous-day classifier (daily PM2.5 > 150 µg/m³, 27% of smog-season days): the
-  classification view of the same question, scored by AUC, average precision, log loss and Brier score.
 - Information theory: mutual information of every input with log PM2.5, and with the residual of the weather-only
   model, to measure how much information the fire features carry beyond weather.
 - Validation is leave-one-season-out (6 folds, 2019-20 to 2024-25). A random split would leak because neighbouring

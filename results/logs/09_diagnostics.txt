@@ -1,58 +1,5 @@
-F:\SEECS\Semester 1\ML\ml-project\src\09_diagnostics.py:140: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+F:\SEECS\Semester 1\ML\ml-project\src\09_diagnostics.py:83: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
   "fire_up_r300_l1_w45_n", "fire_up_r150_l0_w45_n"]].round(2)
-hazardous days (> 150 µg/m³): 706 of 2620 (26.9%)
-
-=== Logistic regression, hazardous-day classifier, leave-one-season-out ===
-      features       subset    n  positives   auc  average_precision  log_loss  brier  precision@0.5  recall@0.5  f1@0.5
-      weather all stations 2620        706 0.903              0.806     0.345  0.104          0.769       0.659   0.709
-      weather       Lahore  662        445 0.839              0.912     0.464  0.151          0.811       0.879   0.844
-      weather    Islamabad  710         44 0.714              0.138     0.216  0.057          0.000       0.000   0.000
-      weather     Peshawar  693        195 0.785              0.577     0.478  0.161          0.602       0.379   0.465
-      weather      Karachi  555         22 0.695              0.098     0.203  0.038          0.000       0.000   0.000
-weather+fires all stations 2620        706 0.905              0.816     0.341  0.103          0.763       0.670   0.713
-weather+fires       Lahore  662        445 0.862              0.927     0.443  0.142          0.819       0.885   0.851
-weather+fires    Islamabad  710         44 0.747              0.139     0.211  0.057          0.000       0.000   0.000
-weather+fires     Peshawar  693        195 0.776              0.549     0.487  0.165          0.568       0.405   0.473
-weather+fires      Karachi  555         22 0.698              0.107     0.205  0.038          0.000       0.000   0.000
-
-fire terms (log-odds per SD):
-                     feature  log_odds_per_sd  odds_ratio_per_sd
-   log_fire_up_r50_l0_w45_n           -0.197              0.821
-  log_fire_up_r150_l0_w45_n            0.168              1.183
-  log_fire_up_r300_l0_w45_n            0.163              1.178
-   log_fire_up_r50_l1_w45_n           -0.203              0.816
-  log_fire_up_r150_l1_w45_n            0.115              1.122
-  log_fire_up_r300_l1_w45_n            0.192              1.212
-   log_fire_up_r50_l2_w45_n            0.358              1.430
-  log_fire_up_r150_l2_w45_n           -0.087              0.916
-  log_fire_up_r300_l2_w45_n           -0.292              0.746
-   log_fire_up_r50_l3_w45_n           -0.189              0.828
-  log_fire_up_r150_l3_w45_n            0.279              1.322
-  log_fire_up_r300_l3_w45_n            0.276              1.318
- log_fire_up_r50_l0_w45_frp            0.167              1.182
-log_fire_up_r150_l0_w45_frp           -0.103              0.903
-log_fire_up_r300_l0_w45_frp            0.036              1.037
- log_fire_up_r50_l1_w45_frp            0.055              1.056
-log_fire_up_r150_l1_w45_frp           -0.119              0.888
-log_fire_up_r300_l1_w45_frp            0.074              1.076
- log_fire_up_r50_l2_w45_frp           -0.252              0.777
-log_fire_up_r150_l2_w45_frp            0.183              1.201
-log_fire_up_r300_l2_w45_frp            0.448              1.565
- log_fire_up_r50_l3_w45_frp            0.019              1.019
-log_fire_up_r150_l3_w45_frp           -0.192              0.825
-log_fire_up_r300_l3_w45_frp           -0.374              0.688
- log_fire_down_r50_l0_w45_n            0.087              1.091
-log_fire_down_r150_l0_w45_n           -0.151              0.859
-log_fire_down_r300_l0_w45_n           -0.070              0.933
- log_fire_down_r50_l1_w45_n            0.217              1.243
-log_fire_down_r150_l1_w45_n           -0.015              0.985
-log_fire_down_r300_l1_w45_n           -0.082              0.921
- log_fire_down_r50_l2_w45_n            0.181              1.199
-log_fire_down_r150_l2_w45_n            0.037              1.037
-log_fire_down_r300_l2_w45_n           -0.064              0.938
- log_fire_down_r50_l3_w45_n            0.207              1.230
-log_fire_down_r150_l3_w45_n           -0.175              0.839
-log_fire_down_r300_l3_w45_n            0.242              1.274
 
 === Maximum-likelihood fits to daily PM2.5 (lower AIC is better) ===
  distribution    gamma  lognormal   normal
@@ -85,21 +32,6 @@ log_fire_up_r150_l1_w45_frp                 0.1237                              
   log_fire_up_r150_l2_w45_n                 0.1221                              0.0000       0.3733        0.3803
   log_fire_up_r150_l0_w45_n                 0.1200                              0.0009       0.3533        0.3641
 log_fire_up_r150_l2_w45_frp                 0.1181                              0.0000       0.3762        0.3776
-
-=== Ridge by batch gradient descent (alpha=123, step=0.0323); sklearn vs closed form max diff 1.36e-15 ===
-  iteration     loss  max_abs_diff_vs_closed_form
-         1 0.327322                     0.190382
-         2 0.283705                     0.181643
-         5 0.224579                     0.155912
-        10 0.195862                     0.129984
-        20 0.181493                     0.104566
-        50 0.173403                     0.060025
-       100 0.171429                     0.025927
-       200 0.170943                     0.008555
-       500 0.170870                     0.002350
-      1000 0.170868                     0.000344
-      2000 0.170867                     0.000009
-      3000 0.170867                     0.000000
 
 === 20 worst-predicted days (LightGBM, weather+fires, held out) ===
   station       date    obs  pred_ugm3  resid_ugm3  resid_log   blh_min  ws10        rh  rain_mm  fire_up_r300_l1_w45_n  fire_up_r150_l0_w45_n

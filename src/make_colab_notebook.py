@@ -144,14 +144,12 @@ for c in coef.index:
 display(pd.DataFrame(rows).pivot_table(index=["ring_km", "lag"], columns="sector", values="coef"))
 display(Image(filename=str(R / "fig_shap_summary.png"), width=700))
 pd.read_csv(R / "lgbm_shap_mean_abs.csv", index_col=0).head(15)''',
-r'''display(pd.read_csv(R / "logistic_hazard_days.csv"))
-display(pd.read_csv(R / "mle_distribution_fit.csv").pivot(index="subset", columns="distribution", values="aic").round(0))
+r'''display(pd.read_csv(R / "mle_distribution_fit.csv").pivot(index="subset", columns="distribution", values="aic").round(0))
 display(Image(filename=str(R / "fig_residual_qq.png"), width=800))
 pd.read_csv(R / "residual_normality.csv")''',
 r'''display(Image(filename=str(R / "fig_mutual_information.png"), width=650))
 display(pd.read_csv(R / "feature_relevance_mutual_information.csv").head(15))
-display(Image(filename=str(R / "fig_gradient_descent.png"), width=600))
-pd.read_csv(R / "gradient_descent_check.csv")[["iteration", "loss", "max_abs_diff_vs_closed_form"]]''',
+pd.read_csv(R / "feature_relevance_mutual_information.csv").head(5)''',
 r'''for name in ["fig_fire_share_ci", "fig_placebo_coefficients", "fig_obs_vs_pred", "fig_wind_vs_fires_lahore", "fig_model_metrics"]:
     display(Image(filename=str(R / f"{name}.png"), width=900))''',
 r'''display(pd.read_csv(R / "worst_predicted_days.csv").head(10))
