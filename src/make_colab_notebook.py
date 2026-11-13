@@ -43,15 +43,29 @@ cells.append("%%writefile config.yaml\n" + Path("config.yaml").read_text(encodin
 for name in SCRIPTS:
     cells.append(f"%%writefile src/{name}.py\n" + Path(f"src/{name}.py").read_text(encoding="utf-8"))
 cells.append('''# Data. Default: fetch the interim and processed tables produced by scripts 01-05 from the repository.
-import requests
+# The repository is private: an anonymous fetch returns 404, so the cell asks for a GitHub personal access
+# token (read access to the repo is enough). Alternatives: set ML_PROJECT_SOURCE to a local copy of the
+# project, or upload the files listed below into data/interim and data/processed by hand.
+import shutil, requests
+from getpass import getpass
 FILES = ''' + repr(DATA) + '''
 if not RUN_FROM_RAW:
+    missing = [rel for rel in FILES if not (Path(rel).exists() and Path(rel).stat().st_size > 0)]
+    src_dir = os.environ.get("ML_PROJECT_SOURCE")
+    if missing and src_dir:
+        for rel in missing:
+            shutil.copy(Path(src_dir) / rel, rel); print("copied", rel)
+        missing = []
+    headers = {}
+    for rel in missing:
+        r = requests.get(f"{REPO_RAW}/{rel}", headers=headers, timeout=120)
+        if r.status_code == 404 and not headers:
+            headers = {"Authorization": "token " + getpass("GitHub token with read access to the repository: ").strip()}
+            r = requests.get(f"{REPO_RAW}/{rel}", headers=headers, timeout=120)
+        r.raise_for_status()
+        Path(rel).write_bytes(r.content); print("fetched", rel, len(r.content) // 1000, "kB")
     for rel in FILES:
-        dst = Path(rel)
-        if dst.exists() and dst.stat().st_size > 0:
-            continue
-        r = requests.get(f"{REPO_RAW}/{rel}", timeout=120); r.raise_for_status()
-        dst.write_bytes(r.content); print("fetched", rel, len(r.content) // 1000, "kB")
+        assert Path(rel).stat().st_size > 0, rel
     print("data ready")''')
 cells.append('''# Optional raw-data stage. Rebuilds data/interim and data/processed from the original sources.
 # AirNow: EPA-supplied mirror of the embassy archive. FIRMS: NASA yearly country CSVs, no key. WorldCover: ESA tiles (~3 GB).

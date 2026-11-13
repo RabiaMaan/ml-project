@@ -46,6 +46,10 @@ python src/08_summary.py           # collects logs and results into results/SUMM
 ```
 `notebooks/project_walkthrough.ipynb` loads the processed table and every file in results/ for a read-through;
 it recomputes nothing. Execute it with `jupyter nbconvert --to notebook --execute --inplace notebooks/project_walkthrough.ipynb`.
+`notebooks/colab_pipeline.ipynb` is self-contained for Google Colab: it carries config.yaml and every script as
+cells, fetches the interim and processed tables from this repository (a GitHub token is requested because the
+repository is private), runs the modelling stage and shows the results. Set QUICK = True in the first cell for a
+five-minute approximate run. Rebuild it after code changes with `python src/make_colab_notebook.py`.
 ```
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```
