@@ -1,0 +1,150 @@
+F:\SEECS\Semester 1\ML\ml-project\src\09_diagnostics.py:140: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  "fire_up_r300_l1_w45_n", "fire_up_r150_l0_w45_n"]].round(2)
+hazardous days (> 150 µg/m³): 706 of 2620 (26.9%)
+
+=== Logistic regression, hazardous-day classifier, leave-one-season-out ===
+      features       subset    n  positives   auc  average_precision  log_loss  brier  precision@0.5  recall@0.5  f1@0.5
+      weather all stations 2620        706 0.903              0.806     0.345  0.104          0.769       0.659   0.709
+      weather       Lahore  662        445 0.839              0.912     0.464  0.151          0.811       0.879   0.844
+      weather    Islamabad  710         44 0.714              0.138     0.216  0.057          0.000       0.000   0.000
+      weather     Peshawar  693        195 0.785              0.577     0.478  0.161          0.602       0.379   0.465
+      weather      Karachi  555         22 0.695              0.098     0.203  0.038          0.000       0.000   0.000
+weather+fires all stations 2620        706 0.905              0.816     0.341  0.103          0.763       0.670   0.713
+weather+fires       Lahore  662        445 0.862              0.927     0.443  0.142          0.819       0.885   0.851
+weather+fires    Islamabad  710         44 0.747              0.139     0.211  0.057          0.000       0.000   0.000
+weather+fires     Peshawar  693        195 0.776              0.549     0.487  0.165          0.568       0.405   0.473
+weather+fires      Karachi  555         22 0.698              0.107     0.205  0.038          0.000       0.000   0.000
+
+fire terms (log-odds per SD):
+                     feature  log_odds_per_sd  odds_ratio_per_sd
+   log_fire_up_r50_l0_w45_n           -0.197              0.821
+  log_fire_up_r150_l0_w45_n            0.168              1.183
+  log_fire_up_r300_l0_w45_n            0.163              1.178
+   log_fire_up_r50_l1_w45_n           -0.203              0.816
+  log_fire_up_r150_l1_w45_n            0.115              1.122
+  log_fire_up_r300_l1_w45_n            0.192              1.212
+   log_fire_up_r50_l2_w45_n            0.358              1.430
+  log_fire_up_r150_l2_w45_n           -0.087              0.916
+  log_fire_up_r300_l2_w45_n           -0.292              0.746
+   log_fire_up_r50_l3_w45_n           -0.189              0.828
+  log_fire_up_r150_l3_w45_n            0.279              1.322
+  log_fire_up_r300_l3_w45_n            0.276              1.318
+ log_fire_up_r50_l0_w45_frp            0.167              1.182
+log_fire_up_r150_l0_w45_frp           -0.103              0.903
+log_fire_up_r300_l0_w45_frp            0.036              1.037
+ log_fire_up_r50_l1_w45_frp            0.055              1.056
+log_fire_up_r150_l1_w45_frp           -0.119              0.888
+log_fire_up_r300_l1_w45_frp            0.074              1.076
+ log_fire_up_r50_l2_w45_frp           -0.252              0.777
+log_fire_up_r150_l2_w45_frp            0.183              1.201
+log_fire_up_r300_l2_w45_frp            0.448              1.565
+ log_fire_up_r50_l3_w45_frp            0.019              1.019
+log_fire_up_r150_l3_w45_frp           -0.192              0.825
+log_fire_up_r300_l3_w45_frp           -0.374              0.688
+ log_fire_down_r50_l0_w45_n            0.087              1.091
+log_fire_down_r150_l0_w45_n           -0.151              0.859
+log_fire_down_r300_l0_w45_n           -0.070              0.933
+ log_fire_down_r50_l1_w45_n            0.217              1.243
+log_fire_down_r150_l1_w45_n           -0.015              0.985
+log_fire_down_r300_l1_w45_n           -0.082              0.921
+ log_fire_down_r50_l2_w45_n            0.181              1.199
+log_fire_down_r150_l2_w45_n            0.037              1.037
+log_fire_down_r300_l2_w45_n           -0.064              0.938
+ log_fire_down_r50_l3_w45_n            0.207              1.230
+log_fire_down_r150_l3_w45_n           -0.175              0.839
+log_fire_down_r300_l3_w45_n            0.242              1.274
+
+=== Maximum-likelihood fits to daily PM2.5 (lower AIC is better) ===
+ distribution    gamma  lognormal   normal
+subset                                   
+Islamabad      7117.7     7121.7   7268.0
+Karachi        5618.1     5729.2   5630.3
+Lahore         7927.1     7959.3   8010.6
+Peshawar       7657.8     7614.6   7932.0
+all stations  29680.4    29627.7  30910.9
+
+=== Ridge held-out residuals: normality on log vs raw scale ===
+         residuals    n   mean     std  skewness  excess_kurtosis  shapiro_W  shapiro_p  jarque_bera_p
+        log scale 2620 0.0017  0.4264   -0.4695           4.7826     0.9667        0.0            0.0
+raw scale (µg/m³) 2620 0.8346 59.4312    1.5718           6.8035     0.8927        0.0            0.0
+
+=== Mutual information (bits) with log PM2.5, top 15 ===
+                     feature  mi_bits_with_log_pm25  mi_bits_with_weather_only_residual  abs_pearson  abs_spearman
+                    blh_min                 0.2685                              0.0000       0.4155        0.4254
+                  st_Lahore                 0.2504                              0.0130       0.5254        0.5328
+              day_of_season                 0.2294                              0.0452       0.3532        0.3382
+                        t2m                 0.2146                              0.0237       0.3999        0.3811
+                         rh                 0.2004                              0.0029       0.1330        0.1400
+                   blh_mean                 0.1755                              0.0121       0.4357        0.4307
+                       ws10                 0.1574                              0.0000       0.3694        0.3725
+  log_fire_up_r150_l1_w45_n                 0.1516                              0.0107       0.3672        0.3822
+  log_fire_up_r150_l3_w45_n                 0.1486                              0.0000       0.3714        0.3733
+log_fire_up_r150_l3_w45_frp                 0.1287                              0.0072       0.3709        0.3701
+log_fire_up_r150_l0_w45_frp                 0.1274                              0.0221       0.3567        0.3613
+log_fire_up_r150_l1_w45_frp                 0.1237                              0.0193       0.3720        0.3798
+  log_fire_up_r150_l2_w45_n                 0.1221                              0.0000       0.3733        0.3803
+  log_fire_up_r150_l0_w45_n                 0.1200                              0.0009       0.3533        0.3641
+log_fire_up_r150_l2_w45_frp                 0.1181                              0.0000       0.3762        0.3776
+
+=== Ridge by batch gradient descent (alpha=123, step=0.0323); sklearn vs closed form max diff 1.36e-15 ===
+  iteration     loss  max_abs_diff_vs_closed_form
+         1 0.327322                     0.190382
+         2 0.283705                     0.181643
+         5 0.224579                     0.155912
+        10 0.195862                     0.129984
+        20 0.181493                     0.104566
+        50 0.173403                     0.060025
+       100 0.171429                     0.025927
+       200 0.170943                     0.008555
+       500 0.170870                     0.002350
+      1000 0.170868                     0.000344
+      2000 0.170867                     0.000009
+      3000 0.170867                     0.000000
+
+=== 20 worst-predicted days (LightGBM, weather+fires, held out) ===
+  station       date    obs  pred_ugm3  resid_ugm3  resid_log   blh_min  ws10        rh  rain_mm  fire_up_r300_l1_w45_n  fire_up_r150_l0_w45_n
+Peshawar 2023-01-07 574.96     124.85      450.11       1.56 22.790001  1.84 66.760002     0.00                    0.0                    0.0
+  Lahore 2024-11-14 621.12     206.68      414.44       1.13 14.970000  1.29 88.339996     0.15                  130.0                    0.0
+  Lahore 2024-11-06 565.63     172.14      393.49       1.22 14.300000  1.33 75.120003     0.00                    0.0                    0.0
+Peshawar 2024-01-08 504.71     158.16      346.55       1.19 15.910000  1.42 59.009998     0.02                    0.0                    0.0
+  Lahore 2024-11-11 466.58     140.73      325.85       1.23 39.759998  1.81 88.820000     3.83                   28.0                    8.0
+  Lahore 2024-11-08 516.75     193.69      323.06       1.01 42.490002  1.54 79.059998     0.00                  310.0                   96.0
+Peshawar 2024-01-09 455.46     137.39      318.07       1.23 18.780001  1.49 49.980000     0.00                    0.0                    0.0
+  Lahore 2024-11-07 513.88     219.62      294.25       0.88 12.870000  1.25 76.019997     0.00                    0.0                  173.0
+Peshawar 2020-01-01 397.13     116.22      280.91       1.26 28.190001  1.82 60.439999     0.15                    0.0                    0.0
+Peshawar 2024-01-26 398.83     123.67      275.17       1.20 12.300000  1.13 58.660000     0.30                    0.0                    0.0
+  Lahore 2024-11-09 450.50     190.73      259.77       0.89 30.020000  1.52 82.129997     0.00                  315.0                   23.0
+  Lahore 2025-01-03 544.54     287.98      256.56       0.67 16.680000  1.34 89.010002     0.00                    0.0                    0.0
+  Lahore 2024-11-15 478.21     225.89      252.32       0.78 11.500000  1.27 89.059998     0.02                   17.0                    5.0
+  Lahore 2024-11-16 416.58     167.13      249.45       0.95 10.910000  1.68 86.430000     0.02                    2.0                    0.0
+  Lahore 2024-11-10 408.75     160.61      248.14       0.97 19.090000  1.40 84.599998     0.02                   16.0                   15.0
+  Lahore 2024-11-12 447.17     200.61      246.55       0.83 33.380001  1.58 87.059998     0.00                   32.0                  133.0
+Peshawar 2024-01-07 412.50     168.70      243.80       0.93 12.600000  1.36 53.830002     0.00                    0.0                    0.0
+  Lahore 2021-12-15 502.75     261.89      240.86       0.67 11.860000  1.66 80.349998     0.00                   10.0                   18.0
+  Lahore 2019-11-21 460.13     230.99      229.14       0.72 22.270000  1.57 79.339996     0.01                    1.0                    0.0
+Peshawar 2024-01-13 415.75     187.57      228.18       0.83 14.390000  1.36 59.619999     0.00                    0.0                    0.0
+
+=== Mean held-out residual (log) by quintile of boundary layer and upwind fires ===
+ quintile              variable subset   n  var_mean  mean_resid_log  rmse_log  obs_mean
+      Q1               blh_min    all 524    12.627           0.025     0.350   189.114
+      Q2               blh_min    all 524    15.593           0.021     0.313   131.005
+      Q3               blh_min    all 524    20.299          -0.006     0.360   127.703
+      Q4               blh_min    all 524    38.458          -0.010     0.375   111.607
+      Q5               blh_min    all 524   197.123          -0.010     0.440    75.348
+      Q1               blh_min Lahore 133    11.170           0.032     0.301   276.908
+      Q2               blh_min Lahore 132    13.404           0.012     0.317   230.400
+      Q3               blh_min Lahore 132    17.291          -0.011     0.346   216.218
+      Q4               blh_min Lahore 132    26.135           0.022     0.347   195.399
+      Q5               blh_min Lahore 133    52.552          -0.031     0.424   147.188
+      Q1 fire_up_r300_l1_w45_n    all 524     0.000          -0.047     0.280    77.461
+      Q2 fire_up_r300_l1_w45_n    all 524     0.000           0.043     0.451   107.049
+      Q3 fire_up_r300_l1_w45_n    all 524     0.000          -0.013     0.383   127.061
+      Q4 fire_up_r300_l1_w45_n    all 524     2.000           0.019     0.380   157.064
+      Q5 fire_up_r300_l1_w45_n    all 524    39.288           0.020     0.335   166.142
+      Q1 fire_up_r300_l1_w45_n Lahore 133     0.000           0.006     0.374   176.465
+      Q2 fire_up_r300_l1_w45_n Lahore 132     0.689           0.024     0.356   219.600
+      Q3 fire_up_r300_l1_w45_n Lahore 132     3.773          -0.004     0.313   208.234
+      Q4 fire_up_r300_l1_w45_n Lahore 132    11.379          -0.030     0.279   228.717
+      Q5 fire_up_r300_l1_w45_n Lahore 133   102.301           0.027     0.410   233.207
+
+wrote diagnostics to results/

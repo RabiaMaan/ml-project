@@ -1,0 +1,23 @@
+layer,check,count,note
+PM2.5 hourly,rows with QC flag other than Valid,2543,removed by 01_pm25.py
+PM2.5 hourly,negative values,196,removed by the 0-1500 range rule
+PM2.5 hourly,values above 1500,0,removed by the 0-1500 range rule
+PM2.5 hourly,exact zeros,112,kept; a true zero is implausible but rare
+PM2.5 hourly,duplicate station-hours,0,removed by 01_pm25.py
+PM2.5 hourly,hour-to-hour jumps above 500 ug/m3,15,kept; checked against the daily rules below
+PM2.5 hourly,runs of 6+ identical consecutive non-zero values (stuck sensor),4,Islamabad 2022-05-16; Lahore 2020-05-01; Lahore 2020-05-03; Lahore 2024-05-25
+PM2.5 hourly,days containing an hour-to-hour jump above 500 ug/m3,13,Lahore 2019-06-03; Lahore 2019-11-07; Lahore 2019-11-26; Lahore 2020-01-27; Lahore 2020-03-01; Lahore 2020-03-20; Lahore 2020-05-06; Lahore 2020-12-17; Lahore 2020-12-25; Lahore 2021-02-18; Lahore 2022-04-08; Peshawar 2019-06-03; Peshawar 2021-12-12
+PM2.5 daily,daily mean above 600,1,Lahore 2024-11-14
+PM2.5 daily,"implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)",4,Lahore 2022-11-19; Lahore 2022-11-20; Lahore 2022-11-21; Lahore 2022-11-22
+PM2.5 daily,"days with 18-23 valid hours (kept, mean of available hours)",772,
+PM2.5 daily,days removed by the implausible-dip rule in 05_merge.py,4,Lahore 2022-11-19; Lahore 2022-11-20; Lahore 2022-11-21; Lahore 2022-11-22
+weather,relative humidity outside 0-105%,0,
+weather,boundary layer height <= 0 or > 5000 m,0,
+weather,10 m wind speed above 25 m/s,0,
+weather,2 m temperature outside -10 to 50 C,0,
+weather,negative rain,0,
+weather,missing station-days inside the period,4,"2 per station, the first and last UTC-shifted days"
+fires,FRP <= 0,0,
+fires,FRP above 1000 MW,0,kept; large but physical for stubble fires
+fires,"duplicate detections (same point, same acquisition)",0,
+fires,outside the bounding box,0,

@@ -1,0 +1,2 @@
+Lahore Oct-Jan days with the wind from the south-east quadrant (fires): 13%
+wrote ['fig_fire_share_ci.png', 'fig_gradient_descent.png', 'fig_lahore_loso_timeseries.png', 'fig_learning_curve.png', 'fig_model_metrics.png', 'fig_mutual_information.png', 'fig_obs_vs_pred.png', 'fig_placebo_coefficients.png', 'fig_residual_qq.png', 'fig_shap_summary.png', 'fig_wind_vs_fires_lahore.png']

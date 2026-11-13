@@ -6,4 +6,5 @@ out_of_range_removed,196
 after_dedup,180591
 days_total,7736
 days_with_18h,7474
+implausible_dips_removed,0
 days_kept,7474

@@ -1,5 +1,5 @@
 station,days_in_period,days_present,days_missing,longest_gap_days,longest_gap_start,longest_gap_end
 Islamabad,2131,1981,150,44,2021-07-13,2021-08-25
 Karachi,2131,1607,524,333,2024-02-09,2025-01-06
-Lahore,2131,1922,209,48,2021-10-21,2021-12-07
+Lahore,2131,1918,213,48,2021-10-21,2021-12-07
 Peshawar,2131,1963,168,23,2019-05-01,2019-05-23

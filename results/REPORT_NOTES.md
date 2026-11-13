@@ -16,7 +16,7 @@ checksums in MANIFEST.csv (105 raw files, 3.3 GB). Every processing step writes 
 | Exposure: fires | NASA FIRMS VIIRS S-NPP, Pakistan + India 2019-2025 | 4.59 M detections -> 932 k cropland fires | bbox 22-37 N, 66-79 E; type 0; not low confidence; WorldCover class 40 at the pixel; persistent cells removed |
 | Confounders: weather | ERA5 point time-series from the CDS (hourly single levels, 6-hourly pressure levels) | 2,130 days per station, no gaps | daily mean/min BLH, T, RH, rain, pressure; vector-mean wind at 10 m, 100 m, 925 and 850 hPa |
 | Features | 04_features.py | 144 fire columns per station-day; 3 station-days lack a lag-day wind | upwind / downwind / all sectors by the 925 hPa wind (45° and 60° half-width), rings 0-50, 50-150, 150-300 km, lags 0-3 days, counts and FRP |
-| Merged table | 05_merge.py | 7,473 station-days, 171 columns; 2,624 smog-season rows, all with complete fire features | season label = May-April year, leave-one-season-out splits on it |
+| Merged table | 05_merge.py | 7,469 station-days after 4 monitor-fault days removed, 171 columns; 2,620 smog-season rows, all with complete fire features | season label = May-April year, leave-one-season-out splits on it |
 
 Exploratory analysis (00_eda.py, results/eda/): coverage and record gaps per station, missing-value report,
 target distribution raw vs log (skewness 1.4-2.3 raw, -0.3 to 0.2 log), seasonal cycle, daily series, monthly fire
@@ -73,24 +73,25 @@ Skill, pooled over held-out seasons (R² on log PM2.5 / RMSE in µg/m³):
 
 | model | weather | weather + fires |
 |---|---|---|
-| climatology baseline | 0.50 / 65 | |
+| climatology baseline | 0.53 / 64 | |
 | persistence baseline | 0.69 / 50 | |
-| ridge | 0.56 / 61 | 0.57 / 60 |
-| random forest | 0.67 / 54 | 0.67 / 54 |
-| LightGBM | 0.67 / 54 | 0.67 / 54 |
+| ridge | 0.58 / 61 | 0.59 / 59 |
+| random forest | 0.70 / 53 | 0.70 / 53 |
+| LightGBM | 0.69 / 54 | 0.69 / 53 |
 
-Weather and calendar alone explain two thirds of the day-to-day variance on seasons the model never saw. Adding
+Weather and calendar alone explain about 70% of the day-to-day variance on seasons the model never saw. Adding
 upwind fires changes held-out skill by less than 0.01 R² for the tree models and by +0.01 for ridge. The persistence
-baseline is slightly better than every model (see challenge 1).
+baseline matches the tree models and beats ridge (see challenge 1). Within one city the held-out R² is lower
+(Lahore 0.55, Islamabad 0.63, Peshawar 0.41, Karachi 0.53) because part of the pooled variance is between cities.
 
 Overfitting check: random forest training RMSE 0.19 vs held-out 0.38 (variance-dominated), LightGBM 0.26 vs 0.39,
 ridge 0.42 vs 0.44 (bias-dominated). The learning curve for LightGBM falls from 0.46 to 0.39 held-out RMSE between
 one and five training seasons and has not flattened, so more seasons would still help.
 
 Fire-attributable share of smog-season PM2.5, season-averaged (E1 / E2):
-Lahore 13.5 / 13.8% (LightGBM) and 18.1 / 18.8% (ridge); per-season Lahore values 10-29% with 95% CIs of about ±3 to
-±6 points; worst 20 days per season 11-19% (LightGBM) and 13-25% (ridge). Islamabad 1-2%, Peshawar about 1%,
-Karachi 9-14% (see challenge 4). E1 and E2 agree within 1 point. E3 is unusable in Lahore (negative; too few
+Lahore 14.7 / 15.1% (LightGBM) and 19.7 / 20.6% (ridge); per-season Lahore values 10-29% with 95% CIs of about ±2 to
+±4 points; worst 20 days per season 14-22% (LightGBM) and 16-27% (ridge). Islamabad 1-2%, Peshawar about 1%,
+Karachi 8-14% (see challenge 4). E1 and E2 agree within 1 point. E3 is unusable in Lahore (negative; too few
 zero-fire days in the burning weeks).
 
 Placebo and lag structure (ridge, standardised coefficients on log counts): in the 150-300 km ring upwind is
@@ -117,11 +118,11 @@ log(1 + fires); shares are the LightGBM zero-fire counterfactual.
 
 | test | rule | result |
 |---|---|---|
-| P placebo, per ring and lag 0-1 | downwind coefficient not significantly positive AND (upwind - downwind) 95% CI above 0 | 300 km: PASS at lags 0 and 1. 150 km: PASS at lag 0, FAIL at lag 1. 50 km: FAIL at both lags (downwind significantly positive, +0.05 and +0.04) |
-| L lag decay, per ring | upwind (lag 0 + lag 1) minus (lag 2 + lag 3) 95% CI above 0 | 300 km: PASS (+0.05, CI 0.00 to 0.10). 150 km and 50 km: FAIL |
-| C control city | Karachi season-mean share below 5 points AND at least half of per-season CIs include 0 | FAIL (8.8%, no season's CI includes 0) |
-| G distance gradient | Lahore share exceeds Islamabad and Peshawar | PASS (13.7% vs 1.1%) |
-| S skill | adding fires does not worsen pooled held-out RMSE by more than 0.005 | PASS (largest change +0.001) |
+| P placebo, per ring and lag 0-1 | downwind coefficient not significantly positive AND (upwind - downwind) 95% CI above 0 | 300 km: PASS at lags 0 and 1. 150 km: FAIL at both lags (lag 0 contrast +0.04 with CI [-0.002, 0.07]). 50 km: FAIL (downwind positive, upwind near zero) |
+| L lag decay, per ring | upwind (lag 0 + lag 1) minus (lag 2 + lag 3) 95% CI above 0 | 300 km: FAIL narrowly (+0.05, CI [-0.003, 0.09]). 150 km and 50 km: FAIL |
+| C control city | Karachi season-mean share below 5 points AND at least half of per-season CIs include 0 | FAIL (8.1%, no season's CI includes 0) |
+| G distance gradient | Lahore share exceeds Islamabad and Peshawar | PASS (14.9% vs 1.0%) |
+| S skill | adding fires does not worsen pooled held-out RMSE by more than 0.005 | PASS (fires lower RMSE by 0.001) |
 
 A stricter two-sided placebo rule (downwind CI must also include 0) passes only at 300 km lag 1, because the
 downwind coefficients at 150-300 km are significantly negative: downwind fires act as a proxy for wind blowing
@@ -135,7 +136,7 @@ station-specific models are the fix, and the test will be rerun.
 
 ## 5. Challenges found and how they are being handled
 
-1. Persistence beats the models. Yesterday's PM2.5 predicts today better (R² 0.69) than any weather model (0.67).
+1. Persistence matches the models. Yesterday's PM2.5 predicts today as well (R² 0.69) as the tree models (0.69-0.70) and better than ridge.
    The models are deliberately not autoregressive: a lagged-PM2.5 term would absorb the multi-day fire signal we
    want to measure. For the final version a model with lagged PM2.5 will be reported as a sensitivity, and the
    persistence result will be stated as the forecasting benchmark the explanatory models do not aim to beat.
@@ -154,9 +155,12 @@ station-specific models are the fix, and the test will be rerun.
 5. Sensitivity to the transport wind. Switching the sector wind from the 100 m wind (interim) to 925 hPa (final)
    moved Peshawar's share from 7-12% to about 1% and shifted the ridge signal from the 150 km ring to the 300 km
    ring. The sector definition is a reported sensitivity, not a fixed choice.
-6. A monitor fault survived QC. Error analysis found Lahore 19-21 Nov 2022 at 11-18 µg/m³ between days above 130,
-   with 24 valid hours and night values of 11: physically implausible in mid-November. The QC rule will add a
-   plausibility check (smog-season days below 20 µg/m³ flanked by days above 100) and the three days will be excluded.
+6. A monitor fault survived QC. Error analysis found Lahore at 10-18 µg/m³ for four days from 19 Nov 2022, straight
+   after a day at 133 with no rain, after which the monitor went offline until December. An implausible-dip rule
+   (abrupt collapse from above 100 to a run of at most five days below 20 with under 1 mm of rain) now lives in
+   config.yaml and 05_merge.py; it removes exactly those four days. A separate audit (00b_quality_checks.py) counts
+   every cleaning rule and confirms the weather and fire layers are clean; 14 fire detections with zero radiative
+   power are now dropped in 02_fires.py.
 7. AirNow archive host offline. dosairnowdata.org no longer resolves (the State Department stopped the programme in
    March 2025). Files were recovered from an EPA-supplied mirror on GitHub and verified byte-for-byte.
 8. Copernicus queue. The gridded monthly ERA5 download queued about seven hours per month. Switched to the CDS point

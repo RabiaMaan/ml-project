@@ -6,7 +6,10 @@ stations:                          # approximate, verify against AirNow site met
   Islamabad: {lat: 33.715, lon: 73.115}
   Peshawar:  {lat: 34.010, lon: 71.549}
   Karachi:   {lat: 24.842, lon: 67.008}
-pm25: {min_valid_hours: 18, min: 0, max: 1500}
+pm25: {min_valid_hours: 18, min: 0, max: 1500,
+       # implausible dip: an abrupt collapse from a day above neighbour_min to a run of at most max_run_days
+       # smog-season days below max_value with under rain_max_mm of rain: a monitor fault, not a washout
+       implausible_dip: {max_value: 20, neighbour_min: 100, max_run_days: 5, rain_max_mm: 1.0, months: [10, 11, 12, 1]}}
 fires:
   rings_km: [50, 150, 300]
   lags_days: [0, 1, 2, 3]

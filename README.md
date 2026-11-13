@@ -33,8 +33,9 @@ python src/download_worldcover.py  # once: WorldCover 2021 tiles (about 3 GB)
 python src/02_fires.py             # FIRMS points -> cropland fires -> fires_crop.parquet
 python src/03c_era5_timeseries.py  # ERA5 point time-series from the CDS -> met_daily.parquet
 python src/04_features.py          # upwind/downwind ring and lag fire features
-python src/05_merge.py             # data/processed/station_day.parquet and .csv
+python src/05_merge.py             # data/processed/station_day.parquet and .csv; removes implausible monitor dips
 python src/00_eda.py               # exploratory analysis: coverage, gaps, distributions, correlations -> results/eda/
+python src/00b_quality_checks.py   # outlier and sensor-fault audit of PM2.5, weather and fires -> results/data_quality_*.csv
 python src/06_models.py            # LOSO ridge / RF / LightGBM with nested season-blocked tuning, baselines,
                                    # train-vs-test gap, learning curve, SHAP, placebo -> results/
 python src/07_attribution.py       # three fire-share estimators with weekly block bootstrap -> results/
@@ -57,7 +58,9 @@ python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 "100", "10" or "850" are available for sensitivity runs).
 Each processing script reads config.yaml and writes a log_*.csv of rows kept and removed per step
 (data/interim/log_pm25, log_fires, log_met, log_features, log_merge). `src/common.py` holds the shared
-feature definitions, model factory and the season-blocked tuner used by 06, 07 and 09.
+feature definitions, model factory and the season-blocked tuner used by 06, 07, 09 and 10; `src/dips.py` holds
+the implausible-dip rule (an abrupt collapse to near-zero PM2.5 with no rain) used by 05 and the audit.
+`src/make_output_images.py` renders the logs in results/logs/ to PNG for the report appendix.
 Raw data is never edited and stays out of git.
 
 ## Modelling rules

@@ -14,6 +14,8 @@ f = f[f["type"] == 0]
 log["vegetation_type0"] = len(f)
 f = f[f.confidence.astype(str).str.lower() != "l"]
 log["not_low_conf"] = len(f)
+f = f[f.frp > 0]
+log["frp_positive"] = len(f)
 
 # UTC -> PKT, then local date
 t = (pd.to_datetime(f.acq_date) + pd.to_timedelta(f.acq_time // 100, unit="h")

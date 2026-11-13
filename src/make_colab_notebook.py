@@ -10,8 +10,8 @@ from pathlib import Path
 import nbformat as nbf
 
 REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
-SCRIPTS = ["common", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
-           "04_features", "05_merge", "00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
+SCRIPTS = ["common", "dips", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
+           "04_features", "05_merge", "00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
            "11_figures", "08_summary", "make_manifest"]
 DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",
         "data/interim/fire_features.parquet", "data/interim/log_pm25.csv", "data/interim/log_fires.csv",
@@ -101,7 +101,7 @@ if RUN_FROM_RAW:
     for s in ("download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries", "04_features", "05_merge"):
         print("=== running", s, flush=True); subprocess.run([sys.executable, f"src/{s}.py"], check=True)''')
 cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, summary.
-for s in ("00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "11_figures", "08_summary"):
+for s in ("00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "11_figures", "08_summary"):
     print("=== running", s, flush=True)
     subprocess.run([sys.executable, f"src/{s}.py"], check=True)
 print("done; results in", ROOT / "results")''')

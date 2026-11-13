@@ -1,0 +1,12 @@
+sector wind column: wdir_from925
+(8520, 146)
+station_days                                   8520
+feature_columns                                 144
+sector_wind                            wdir_from925
+days_missing_wind_on_a_lag_day                   12
+days_complete                                  8508
+days_with_zero_fires_all_rings_lag0            1498
+days_Lahore                                    2130
+days_Islamabad                                 2130
+days_Peshawar                                  2130
+days_Karachi                                   2130

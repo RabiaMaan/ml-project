@@ -3,6 +3,7 @@ raw_rows,4594762
 in_bbox,1549089
 vegetation_type0,1496333
 not_low_conf,1262372
-cropland,933042
-after_persistent,932491
+frp_positive,1262356
+cropland,933028
+after_persistent,932477
 persistent_cells_removed,15
