@@ -10,6 +10,18 @@ from pathlib import Path
 import numpy as np, pandas as pd, yaml
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import time
+
+
+def save(path):
+    """savefig with retries: a viewer holding the previous PNG open can make Windows refuse the write briefly."""
+    for attempt in range(5):
+        try:
+            plt.savefig(path); plt.close(); return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(1.5)
 
 cfg = yaml.safe_load(open("config.yaml")); LVL = cfg.get("transport_wind_level", "925")
 R = Path("results")
@@ -22,13 +34,13 @@ STATIONS = ["Lahore", "Islamabad", "Peshawar", "Karachi"]
 # 1. Fire share with intervals ------------------------------------------------------------------
 A = pd.read_csv(R / "fire_share_three_estimators.csv")
 series = [("E1 zero-fire counterfactual", "lgbm", BLUE, "o", "E1, LightGBM"), ("E2 met normalisation", "lgbm", BLUE, "s", "E2, LightGBM"),
-          ("E1 zero-fire counterfactual", "ridge", ORANGE, "o", "E1, ridge"), ("E2 met normalisation", "ridge", ORANGE, "s", "E2, ridge")]
+          ("E1 zero-fire counterfactual", "ridge", ORANGE, "o", "E1, ridge")]
 fig, axes = plt.subplots(2, 2, figsize=(10, 6.2), sharex=True, sharey=True)
 for ax, st in zip(axes.ravel(), STATIONS):
     ax.axhline(0, color=MUTED, lw=1)
     for i, (est, model, c, m, lab) in enumerate(series):
         g = A[(A.station == st) & (A.estimator == est) & (A.model == model)].sort_values("season")
-        x = g.season + (i - 1.5) * 0.15
+        x = g.season + (i - 1) * 0.18
         ax.errorbar(x, g.fire_share_pct, yerr=[g.fire_share_pct - g.ci_lo, g.ci_hi - g.fire_share_pct], fmt=m, ms=5,
                     color=c, mfc=c if est.startswith("E1") else "white", mec=c, mew=1.5, capsize=2, lw=1.2, label=lab)
     ax.set_title(st, loc="left", fontsize=10, color=COL[st], fontweight="bold")
@@ -37,7 +49,7 @@ for ax in axes[:, 0]:
     ax.set_ylabel("fire share of smog-season PM2.5 (%)")
 axes[0, 0].legend(ncol=2, fontsize=8, loc="upper left")
 fig.suptitle("Fire-attributable share per winter, 95% weekly block-bootstrap intervals", fontsize=11)
-plt.tight_layout(); plt.savefig(R / "fig_fire_share_ci.png"); plt.close()
+plt.tight_layout(); save(R / "fig_fire_share_ci.png")
 
 # 2. Placebo coefficients with intervals ----------------------------------------------------------
 Cf = pd.read_csv(R / "ridge_fire_coefficients_ci.csv")
@@ -53,7 +65,7 @@ axes[0].set_ylabel("lag (days)"); axes[0].invert_yaxis()
 h, l = axes[0].get_legend_handles_labels()
 fig.legend(h, l, loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, -0.02))
 fig.suptitle("Upwind vs downwind fire effects with 95% block-bootstrap intervals", fontsize=11)
-plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.savefig(R / "fig_placebo_coefficients.png"); plt.close()
+plt.tight_layout(rect=(0, 0.05, 1, 1)); save(R / "fig_placebo_coefficients.png")
 
 # 3. Observed vs predicted on held-out winters ---------------------------------------------------
 P = pd.read_parquet(R / "loso_predictions.parquet")
@@ -74,7 +86,7 @@ for ax in axes[1]:
 for ax in axes[:, 0]:
     ax.set_ylabel("predicted (µg/m³)")
 fig.suptitle("LightGBM, weather + fires: predictions on winters never seen in training (dashed = 1:1)", fontsize=11)
-plt.tight_layout(); plt.savefig(R / "fig_obs_vs_pred.png"); plt.close()
+plt.tight_layout(); save(R / "fig_obs_vs_pred.png")
 
 # 4. Where the wind comes from vs where the fires are, Lahore -----------------------------------
 df = pd.read_parquet("data/processed/station_day.parquet")
@@ -97,7 +109,7 @@ for i, (vals, c, title) in enumerate(((wind_pct, BLUE, f"Direction the {LVL} hPa
     ax.bar(centres, vals, width=np.radians(22.5), color=c, alpha=0.85, lw=0)
     ax.set_xticks(np.radians([0, 90, 180, 270])); ax.set_xticklabels(["N", "E", "S", "W"]); ax.set_title(title, fontsize=9, pad=12)
     ax.tick_params(axis="y", labelsize=7); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.savefig(R / "fig_wind_vs_fires_lahore.png"); plt.close()
+plt.tight_layout(); save(R / "fig_wind_vs_fires_lahore.png")
 upwind_days = 100 * np.mean(np.abs((L[f"wdir_from{LVL}"] - 135 + 180) % 360 - 180) <= 45)
 print(f"Lahore Oct-Jan days with the wind from the south-east quadrant (fires): {upwind_days:.0f}%")
 
@@ -113,5 +125,5 @@ ax.set_yticks(y); ax.set_yticklabels(S.label, fontsize=8); ax.set_xlabel("R² on
 for yi, v in zip(y, S.r2_log_mean):
     ax.text(v + 0.01, yi + 0.2, f"{v:.2f}", va="center", fontsize=7, color=INK)
 ax.legend(loc="lower right"); ax.set_title("Skill by model and feature set (baselines have no training score)", fontsize=10, loc="left")
-plt.tight_layout(); plt.savefig(R / "fig_model_metrics.png"); plt.close()
+plt.tight_layout(); save(R / "fig_model_metrics.png")
 print("wrote", sorted(p.name for p in R.glob("fig_*.png")))

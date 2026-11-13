@@ -13,7 +13,7 @@ pm25: {min_valid_hours: 18, min: 0, max: 1500,
 fires:
   rings_km: [50, 150, 300]
   lags_days: [0, 1, 2, 3]
-  sector_halfwidth_deg: [45, 60]
+  sector_halfwidth_deg: [45]
   persistent_days_per_year: 10
 exclude: {Lahore: [["2021-10-21", "2021-12-07"]]}
 # wind level used to define upwind/downwind sectors in 04_features.py:

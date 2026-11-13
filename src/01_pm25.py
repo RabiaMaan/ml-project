@@ -45,8 +45,6 @@ h["date"] = h.time.dt.normalize()
 d = h.groupby(["Site", "date"]).agg(pm25_mean=("pm25", "mean"),
                                     pm25_max=("pm25", "max"),
                                     n_hours=("pm25", "size"))
-night = h[h.time.dt.hour.between(1, 8)]
-d["pm25_night"] = night.groupby(["Site", "date"]).pm25.mean()
 d = d.reset_index().rename(columns={"Site": "station"})
 
 log["days_total"] = len(d)

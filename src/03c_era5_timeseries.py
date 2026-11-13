@@ -3,8 +3,8 @@
 Uses the CDS time-series datasets (reanalysis-era5-single-levels-timeseries, hourly, and
 reanalysis-era5-pressure-levels-timeseries, 6-hourly) which extract one grid point per request
 and clear the queue in minutes (the gridded monthly download queued for hours).
-All requests are submitted at once, then polled and downloaded as they finish. Writes
-met_daily.parquet and log_met.csv.
+All requests are submitted at once, then polled and downloaded as they finish. Writes met_daily.parquet (BLH, T, RH, rain, 10 m speed, 925 and 850 hPa
+vector-mean wind; 925 drives the sector, 850 is the sensitivity level) and log_met.csv.
 """
 from pathlib import Path
 import json, re, time, zipfile
@@ -17,7 +17,7 @@ raw.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
 DATE = f'{cfg["period"]["start"]}/{cfg["period"]["end"]}'
 SL = ["boundary_layer_height", "2m_temperature", "2m_dewpoint_temperature", "10m_u_component_of_wind",
       "10m_v_component_of_wind", "100m_u_component_of_wind", "100m_v_component_of_wind",
-      "surface_pressure", "total_precipitation"]
+      "surface_pressure", "total_precipitation"]          # as downloaded; daily() keeps only what the models use
 JOBS = {"sl": ("reanalysis-era5-single-levels-timeseries", {"variable": SL}),
         "pl": ("reanalysis-era5-pressure-levels-timeseries",
                {"variable": ["u_component_of_wind", "v_component_of_wind"], "pressure_level": ["925", "850"]})}
@@ -80,16 +80,14 @@ def daily():
         p = to_pkt(xr.open_dataset(raw / f"{st}_pl.nc")).load()
         log[f"grid_point_{st}"] = f"{float(s.latitude):.3f}N {float(s.longitude):.3f}E"
         h = pd.DataFrame({"blh": s.blh.values, "u10": s.u10.values, "v10": s.v10.values,
-                          "u100": s.u100.values, "v100": s.v100.values,
                           "t2m": s.t2m.values - 273.15, "d2m": s.d2m.values - 273.15,
-                          "tp": s.tp.values * 1000, "sp": s.sp.values / 100},
+                          "tp": s.tp.values * 1000},
                          index=pd.DatetimeIndex(s.time.values))
         h["rh"] = 100 * np.exp(17.625 * h.d2m / (243.04 + h.d2m)) / np.exp(17.625 * h.t2m / (243.04 + h.t2m))
         g = h.resample("1D")
         d = pd.DataFrame({"blh_mean": g.blh.mean(), "blh_min": g.blh.min(), "t2m": g.t2m.mean(),
-                          "rh": g.rh.mean(), "rain_mm": g.tp.sum(), "sp_hpa": g.sp.mean(), "met_hours": g.blh.count()})
-        for lv in ("10", "100"):
-            wind(d, g, h, lv)
+                          "rh": g.rh.mean(), "rain_mm": g.tp.sum(), "met_hours": g.blh.count()})
+        d["ws10"] = np.hypot(h.u10, h.v10).resample("1D").mean()          # speed only; direction comes from 925 hPa
         lev = "pressureLevel" if "pressureLevel" in p.dims else "pressure_level"
         q = pd.DataFrame({"u925": p.u.sel({lev: 925}).values, "v925": p.v.sel({lev: 925}).values,
                           "u850": p.u.sel({lev: 850}).values, "v850": p.v.sel({lev: 850}).values},

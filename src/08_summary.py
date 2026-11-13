@@ -40,8 +40,7 @@ md += ["### Smog-season PM2.5 by station (µg/m³)",
        table(s.groupby("station").pm25_mean.describe()[["count", "mean", "50%", "max"]].round(1))]
 md += ["### Lahore smog-season fire exposure by season (counts in 150 km ring, lag 0, 45° sector)",
        table(s[s.station == "Lahore"].groupby("season").agg(days=("date", "size"), pm25=("pm25_mean", "mean"),
-             upwind=("fire_up_r150_l0_w45_n", "sum"), downwind=("fire_down_r150_l0_w45_n", "sum"),
-             all_sectors=("fire_all_r150_l0_w45_n", "sum")).round(0))]
+             upwind=("fire_up_r150_l0_w45_n", "sum"), downwind=("fire_down_r150_l0_w45_n", "sum")).round(0))]
 
 md += ["## 3. Model skill, leave-one-season-out",
        "Pooled over held-out seasons; target log PM2.5; µg/m³ columns after back-transform with Duan's smearing factor. "

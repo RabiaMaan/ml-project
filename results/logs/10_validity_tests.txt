@@ -9,7 +9,7 @@
           P placebo     300          0                              downwind coef   -0.0312 -0.0601 -0.0052    0.0589          0.0268          0.0984    PASS              FAIL
           P placebo     300          1                              downwind coef   -0.0029 -0.0250  0.0177    0.0386          0.0077          0.0701    PASS              PASS
         L lag decay     300 0+1 vs 2+3                      upwind lag0+lag1 coef    0.0640  0.0236  0.1051    0.0459         -0.0027          0.0893    FAIL               NaN
-     C control city                              Karachi season-mean E1 share (%)    8.1387  2.8000 16.6000    0.0000             NaN             NaN    FAIL               NaN
+     C control city                              Karachi season-mean E1 share (%)    8.1387  3.0000 16.2000    0.0000             NaN             NaN    FAIL               NaN
 G distance gradient                               Lahore season-mean E1 share (%)   14.8636     NaN     NaN    0.9675             NaN             NaN    PASS               NaN
             S skill                    largest RMSE(log) change from adding fires   -0.0010     NaN     NaN       NaN             NaN             NaN    PASS               NaN
 

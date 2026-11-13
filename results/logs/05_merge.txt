@@ -1,5 +1,5 @@
 implausible dips removed: [('Lahore', '2022-11-19'), ('Lahore', '2022-11-20'), ('Lahore', '2022-11-21'), ('Lahore', '2022-11-22')]
-(7469, 171)
+(7469, 70)
 pm25_station_days                                                   7474
 met_station_days                                                    8520
 fire_feature_station_days                                           8520
@@ -9,7 +9,7 @@ merged_station_days                                                 7469
 merged_days_missing_fire_features                                      3
 smog_season_days                                                    2620
 smog_season_days_complete_fire_features                             2620
-columns                                                              171
+columns                                                               70
 seasons                                    2019,2020,2021,2022,2023,2024
 station  Islamabad  Karachi  Lahore  Peshawar
 season                                       

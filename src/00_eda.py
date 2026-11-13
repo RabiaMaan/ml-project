@@ -118,7 +118,7 @@ md += ["## 5. Fires", "![](fig_fires_monthly.png)",
 # 6. Correlation matrix of model inputs (smog season) --------------------------------------------
 cols = ["log_pm25", "blh_mean", "blh_min", "t2m", "rh", "rain_mm", "ws10", f"ws{LVL}", "day_of_season",
         "fire_up_r50_l0_w45_n", "fire_up_r150_l0_w45_n", "fire_up_r300_l0_w45_n", "fire_up_r300_l1_w45_n",
-        "fire_down_r300_l0_w45_n", "fire_all_r300_l0_w45_n"]
+        "fire_down_r300_l0_w45_n"]
 C = smog[cols].copy()
 for c in cols:
     if c.startswith("fire_"):

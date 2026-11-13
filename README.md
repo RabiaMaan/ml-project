@@ -33,7 +33,7 @@ python src/download_worldcover.py  # once: WorldCover 2021 tiles (about 3 GB)
 python src/02_fires.py             # FIRMS points -> cropland fires -> fires_crop.parquet
 python src/03c_era5_timeseries.py  # ERA5 point time-series from the CDS -> met_daily.parquet
 python src/04_features.py          # upwind/downwind ring and lag fire features
-python src/05_merge.py             # data/processed/station_day.parquet and .csv; removes implausible monitor dips
+python src/05_merge.py             # data/processed/station_day.parquet; removes implausible monitor dips
 python src/00_eda.py               # exploratory analysis: coverage, gaps, distributions, correlations -> results/eda/
 python src/00b_quality_checks.py   # outlier and sensor-fault audit of PM2.5, weather and fires -> results/data_quality_*.csv
 python src/06_models.py            # LOSO ridge / RF / LightGBM with nested season-blocked tuning, baselines,
@@ -45,8 +45,6 @@ python src/10_validity_tests.py    # pre-specified pass/fail criteria for placeb
 python src/11_figures.py           # report figures: shares with CIs, placebo forest plot, obs vs pred, wind vs fires
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 ```
-`notebooks/project_walkthrough.ipynb` loads the processed table and every file in results/ for a read-through;
-it recomputes nothing. Execute it with `jupyter nbconvert --to notebook --execute --inplace notebooks/project_walkthrough.ipynb`.
 `notebooks/colab_pipeline.ipynb` is self-contained for Google Colab: it carries config.yaml and every script as
 cells, fetches the interim and processed tables from this repository (a GitHub token is requested because the
 repository is private), runs the modelling stage and shows the results. Set QUICK = True in the first cell for a
@@ -54,8 +52,8 @@ five-minute approximate run. Rebuild it after code changes with `python src/make
 ```
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```
-`config.yaml` key `transport_wind_level` selects the wind that defines the upwind sector ("925" hPa by default;
-"100", "10" or "850" are available for sensitivity runs).
+`config.yaml` key `transport_wind_level` selects the wind that defines the upwind sector ("925" hPa by default,
+"850" for the sensitivity run).
 Each processing script reads config.yaml and writes a log_*.csv of rows kept and removed per step
 (data/interim/log_pm25, log_fires, log_met, log_features, log_merge). `src/common.py` holds the shared
 feature definitions, model factory and the season-blocked tuner used by 06, 07, 09 and 10; `src/dips.py` holds

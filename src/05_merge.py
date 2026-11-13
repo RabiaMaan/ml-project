@@ -25,7 +25,6 @@ df["log_pm25"] = np.log(df.pm25_mean)
 
 out = Path("data/processed"); out.mkdir(parents=True, exist_ok=True)
 df.to_parquet(out / "station_day.parquet", index=False)
-df.to_csv(out / "station_day.csv", index=False)
 log = {"pm25_station_days": len(pm), "met_station_days": len(met), "fire_feature_station_days": len(fx),
        "pm25_days_without_weather_dropped": len(pm) - n_pm_met, "implausible_dips_removed": len(bad), "merged_station_days": len(df),
        "merged_days_missing_fire_features": int(df[fire_n].isna().any(axis=1).sum()),

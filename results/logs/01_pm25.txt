@@ -1,0 +1,7 @@
+{'hourly_rows': 190878, 'in_period': 183330, 'after_qc_valid': 180787, 'out_of_range_removed': 196, 'after_dedup': 180591, 'days_total': 7736, 'days_with_18h': 7474, 'days_kept': 7474}
+                 min        max  count
+station                               
+Islamabad 2019-05-01 2025-02-28   1982
+Karachi   2019-05-22 2025-02-28   1607
+Lahore    2019-05-09 2025-02-17   1922
+Peshawar  2019-05-24 2025-02-28   1963

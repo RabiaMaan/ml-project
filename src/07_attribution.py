@@ -43,9 +43,10 @@ for mname in ("ridge", "lgbm"):
         T = df[te].copy()
         X1 = T[COLS].copy(); X0 = X1.copy(); X0[FIRE] = 0.0
         T["e1_fire"], T["e1_nofire"] = np.exp(m.predict(X1.values)), np.exp(m.predict(X0.values))
-        # E2: average predictions over NDRAW weather draws from the same station, all seasons, smog months
-        e2f, e2n = np.zeros(len(T)), np.zeros(len(T))
-        for st, idx in T.groupby("station").indices.items():
+        # E2 (LightGBM only; ridge agrees within a point): average over NDRAW weather draws from the same station
+        e2f, e2n = np.full(len(T), np.nan), np.full(len(T), np.nan)
+        for st, idx in (T.groupby("station").indices.items() if mname == "lgbm" else []):
+            e2f[idx], e2n[idx] = 0.0, 0.0
             pool = df.loc[df.station == st, WEATHER].values
             for _ in range(NDRAW):
                 draw = pool[rng.integers(0, len(pool), size=len(idx))]
@@ -57,6 +58,8 @@ for mname in ("ridge", "lgbm"):
         for st, g in T.groupby("station"):
             for est, a, b in (("E1 zero-fire counterfactual", "e1_fire", "e1_nofire"),
                               ("E2 met normalisation", "e2_fire", "e2_nofire")):
+                if g[a].isna().all():
+                    continue
                 lo, hi = block_ci(g, lambda h: share(h, a, b))
                 rows.append({"estimator": est, "model": mname, "station": st, "season": s, "n_days": len(g),
                              "fire_share_pct": share(g, a, b), "ci_lo": lo, "ci_hi": hi})

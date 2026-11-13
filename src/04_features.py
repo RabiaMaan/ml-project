@@ -34,9 +34,9 @@ for st, c in cfg["stations"].items():
             for hw in F["sector_halfwidth_deg"]:
                 if have_wind and g is not None:
                     diff = np.abs((brg - m.at[dk, WDIR] + 180) % 360 - 180)
-                    sectors = {"up": diff <= hw, "down": diff >= 180 - hw, "all": np.ones_like(diff, bool)}
+                    sectors = {"up": diff <= hw, "down": diff >= 180 - hw}
                 for i, r in enumerate(F["rings_km"]):
-                    for sec in ("up", "down", "all"):
+                    for sec in ("up", "down"):
                         key = f"fire_{sec}_r{r}_l{k}_w{hw}"
                         if not have_wind:
                             row[key + "_n"] = row[key + "_frp"] = np.nan
@@ -54,7 +54,7 @@ ncol = [c for c in fx.columns if c.endswith("_n")]
 log = {"station_days": len(fx), "feature_columns": len(fx.columns) - 2, "sector_wind": WDIR,
        "days_missing_wind_on_a_lag_day": int(fx[ncol].isna().any(axis=1).sum()),
        "days_complete": int(fx[ncol].notna().all(axis=1).sum()),
-       "days_with_zero_fires_all_rings_lag0": int((fx[[c for c in ncol if "_all_" in c and "_l0_" in c]].sum(axis=1) == 0).sum())}
+       "days_with_zero_upwind_fires_lag0": int((fx[[c for c in ncol if "_up_" in c and "_l0_" in c]].sum(axis=1) == 0).sum())}
 for st in cfg["stations"]:
     log[f"days_{st}"] = int((fx.station == st).sum())
 pd.Series(log).to_csv("data/interim/log_features.csv")

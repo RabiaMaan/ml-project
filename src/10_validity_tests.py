@@ -32,7 +32,7 @@ CONTROL_MAX_SHARE, CONTROL_MIN_FRAC_CI0 = 5.0, 0.5
 df, FIRE, PLACEBO = load_smog_table()
 seasons = sorted(df.season.unique())
 COLS = MET + FIRE + PLACEBO
-params = tuned_params("ridge", seasons[0], features="weather+fires+downwind")
+params = tuned_params("ridge", seasons[0], features="weather+fires")   # same penalty as the main ridge model
 X, y = df[COLS].values, df.log_pm25.values
 weeks = df.week.values; uw = np.unique(weeks); by_week = {w: np.flatnonzero(weeks == w) for w in uw}
 

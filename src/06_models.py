@@ -18,7 +18,7 @@ from common import load_smog_table, make, tune, MET, DEFAULT
 out = Path("results"); out.mkdir(exist_ok=True)
 rng = np.random.default_rng(0)
 df, FIRE, PLACEBO = load_smog_table()
-FEATS = {"weather": MET, "weather+fires": MET + FIRE, "weather+fires+downwind": MET + FIRE + PLACEBO}
+FEATS = {"weather": MET, "weather+fires": MET + FIRE}                 # the downwind placebo is tested by coefficients in 10_validity_tests.py
 full = pd.read_parquet("data/processed/station_day.parquet")[["station", "date", "log_pm25"]]
 prev = full.assign(date=full.date + pd.Timedelta(days=1)).rename(columns={"log_pm25": "prev_log"})
 df = df.merge(prev, on=["station", "date"], how="left")           # yesterday's observation where it exists
@@ -96,7 +96,7 @@ def pool(g):
 
 
 pooled = scores.groupby(["features", "model"]).apply(pool).round(3).reset_index()
-order = {"baseline": 0, "weather": 1, "weather+fires": 2, "weather+fires+downwind": 3}
+order = {"baseline": 0, "weather": 1, "weather+fires": 2}
 pooled = pooled.sort_values(["features", "model"], key=lambda c: c.map(order) if c.name == "features" else c).reset_index(drop=True)
 pooled.to_csv(out / "loso_scores_pooled.csv", index=False)
 print("\n=== Leave-one-season-out skill (pooled over seasons) ===\n", pooled.to_string(index=False))
@@ -122,7 +122,7 @@ print("\n=== Zero-upwind-fire counterfactual share of smog-season PM2.5 (%) ==="
 print(share.pivot_table(index=["station", "season"], columns="model", values="fire_share_pct").round(1).to_string())
 
 # Ridge coefficients on all data (alpha tuned season-blocked): lag structure and downwind placebo
-X = df[FEATS["weather+fires+downwind"]]
+X = df[MET + FIRE + PLACEBO]
 pr, _ = tune("ridge", X.values, y, groups)
 m = make("ridge", pr).fit(X.values, y)
 coef = pd.Series(m[-1].coef_, index=X.columns); coef.to_csv(out / "ridge_coefficients_standardised.csv")

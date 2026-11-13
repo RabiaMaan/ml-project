@@ -4,18 +4,13 @@ date,7469.0,0.0
 pm25_mean,7469.0,0.0
 pm25_max,7469.0,0.0
 n_hours,7469.0,0.0
-pm25_night,7469.0,0.0
 blh_mean,7469.0,0.0
 blh_min,7469.0,0.0
 t2m,7469.0,0.0
 rh,7469.0,0.0
 rain_mm,7469.0,0.0
-sp_hpa,7469.0,0.0
 met_hours,7469.0,0.0
 ws10,7469.0,0.0
-wdir_from10,7469.0,0.0
-ws100,7469.0,0.0
-wdir_from100,7469.0,0.0
 pl_steps,7469.0,0.0
 ws925,7469.0,0.0
 wdir_from925,7469.0,0.0
@@ -26,4 +21,4 @@ day_of_season,7469.0,0.0
 weekday,7469.0,0.0
 smog_season,7469.0,0.0
 log_pm25,7469.0,0.0
-"fire_* (72 count columns, any missing)",7466.0,0.04
+"fire_* (24 count columns, any missing)",7466.0,0.04
