@@ -10,7 +10,7 @@ from pathlib import Path
 import nbformat as nbf
 
 REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
-SCRIPTS = ["common", "download_worldcover", "01_pm25", "02_fires", "03_era5", "03b_met_openmeteo", "03c_era5_timeseries",
+SCRIPTS = ["common", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
            "04_features", "05_merge", "00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
            "08_summary", "make_manifest"]
 DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",

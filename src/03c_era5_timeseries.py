@@ -2,9 +2,9 @@
 
 Uses the CDS time-series datasets (reanalysis-era5-single-levels-timeseries, hourly, and
 reanalysis-era5-pressure-levels-timeseries, 6-hourly) which extract one grid point per request
-and clear the queue in minutes, instead of the gridded monthly download in 03_era5.py.
-All requests are submitted at once, then polled and downloaded as they finish. Writes the same
-met_daily.parquet schema as 03_era5.py (plus 100 m wind) and log_met.csv.
+and clear the queue in minutes (the gridded monthly download queued for hours).
+All requests are submitted at once, then polled and downloaded as they finish. Writes
+met_daily.parquet and log_met.csv.
 """
 from pathlib import Path
 import json, re, time, zipfile
