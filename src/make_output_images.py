@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-HEAD, TAIL, WIDTH = 28, 22, 150
+HEAD, TAIL, WIDTH = 13, 9, 150
 src, dst = Path("results/logs"), Path("results/output"); dst.mkdir(exist_ok=True)
 skip = re.compile(r"Warning|warnings\.warn|^\s*$|^\s*\^+\s*$")
 for log in sorted(src.glob("*.txt")):
