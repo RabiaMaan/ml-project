@@ -23,6 +23,18 @@ target distribution raw vs log (skewness 1.4-2.3 raw, -0.3 to 0.2 log), seasonal
 counts and a fire map with the station rings, Spearman correlation matrix of the inputs, Lahore fires-vs-PM2.5 inside
 boundary-layer terciles, November transport-wind roses, weekday means.
 
+Row counts per city (the synopsis review asked for counts beyond Lahore):
+
+| station | station-days, all months | smog-season rows | seasons | days > 150 µg/m³ | first day | last day |
+|---|---|---|---|---|---|---|
+| Lahore | 1,922 | 666 | 6 | 445 | 2019-05-09 | 2025-02-17 |
+| Islamabad | 1,981 | 710 | 6 | 44 | 2019-05-02 | 2025-02-28 |
+| Peshawar | 1,963 | 693 | 6 | 195 | 2019-05-24 | 2025-02-28 |
+| Karachi | 1,607 | 555 | 6 | 22 | 2019-05-22 | 2025-02-28 |
+
+Smog-season rows per season run 97-123 for Islamabad, 73-123 for Lahore, 98-123 for Peshawar and 25-123 for
+Karachi (full table in SUMMARY.md section 2 and results/eda/coverage_by_station_season.csv).
+
 ## 2. Methodology and course concepts
 
 - Target is log PM2.5. Maximum-likelihood fits (09_diagnostics.py) prefer the lognormal to the normal by a wide margin
@@ -96,7 +108,32 @@ only 0.02 bits about the weather-only residual: most of what fires "know" is alr
 SHAP (LightGBM): day_of_season 0.21, Lahore indicator 0.21, 10 m wind 0.09, BLH min 0.09, BLH mean 0.07; the first
 fire feature is 11th (300 km lag-1 FRP, 0.02).
 
-## 4. Challenges found and how they are being handled
+## 4. Validity tests with pre-specified pass/fail criteria
+
+The synopsis review noted that the placebo and lag tests had no pass/fail criteria. They are now fixed in
+10_validity_tests.py and evaluated on weekly block-bootstrap intervals (300 replicates), so a PASS means the
+interval satisfies the rule, not only the point estimate. Coefficients are ridge effects on log PM2.5 per SD of
+log(1 + fires); shares are the LightGBM zero-fire counterfactual.
+
+| test | rule | result |
+|---|---|---|
+| P placebo, per ring and lag 0-1 | downwind coefficient not significantly positive AND (upwind - downwind) 95% CI above 0 | 300 km: PASS at lags 0 and 1. 150 km: PASS at lag 0, FAIL at lag 1. 50 km: FAIL at both lags (downwind significantly positive, +0.05 and +0.04) |
+| L lag decay, per ring | upwind (lag 0 + lag 1) minus (lag 2 + lag 3) 95% CI above 0 | 300 km: PASS (+0.05, CI 0.00 to 0.10). 150 km and 50 km: FAIL |
+| C control city | Karachi season-mean share below 5 points AND at least half of per-season CIs include 0 | FAIL (8.8%, no season's CI includes 0) |
+| G distance gradient | Lahore share exceeds Islamabad and Peshawar | PASS (13.7% vs 1.1%) |
+| S skill | adding fires does not worsen pooled held-out RMSE by more than 0.005 | PASS (largest change +0.001) |
+
+A stricter two-sided placebo rule (downwind CI must also include 0) passes only at 300 km lag 1, because the
+downwind coefficients at 150-300 km are significantly negative: downwind fires act as a proxy for wind blowing
+from the city toward the burning belt, which brings cleaner air. That is reported, but it is not the failure the
+placebo is designed to catch (a positive downwind effect would mean fires are standing in for the calendar).
+
+Reading: the transport signal is credible only in the 150-300 km ring, which is where the fires are (fire map in
+results/eda). The 50 km ring fails in the direction expected from Lahore's own urban sources. The control city
+fails because the pooled model lends Lahore's fire coefficients to Karachi (challenge 4 below); the planned
+station-specific models are the fix, and the test will be rerun.
+
+## 5. Challenges found and how they are being handled
 
 1. Persistence beats the models. Yesterday's PM2.5 predicts today better (R² 0.69) than any weather model (0.67).
    The models are deliberately not autoregressive: a lagged-PM2.5 term would absorb the multi-day fire signal we
@@ -113,6 +150,7 @@ fire feature is 11th (300 km lag-1 FRP, 0.02).
 4. Pooled model inflates shares in low-exposure cities. One model is fitted for all stations, so fire coefficients
    learned mostly from Lahore are applied to Karachi's handful of fires (Karachi 9-14% despite about 30 upwind fires
    per season). Planned: station-specific models or station x fire interactions; Karachi reported strictly as control.
+   This is why the pre-specified control-city test fails (section 4).
 5. Sensitivity to the transport wind. Switching the sector wind from the 100 m wind (interim) to 925 hPa (final)
    moved Peshawar's share from 7-12% to about 1% and shifted the ridge signal from the 150 km ring to the 300 km
    ring. The sector definition is a reported sensitivity, not a fixed choice.
@@ -128,10 +166,12 @@ fire feature is 11th (300 km lag-1 FRP, 0.02).
 10. Monitor gaps. Karachi offline Nov 2021-Jan 2022 and Feb 2024-Jan 2025 (season 2024 has 52 days); Lahore offline
     21 Oct-7 Dec 2021 (excluded by design). Record-gap table in results/eda/record_gaps.csv.
 
-## 5. Revisions to the original plan
+## 6. Revisions to the original plan
 
 - ERA5-Land dropped; everything comes from ERA5 single levels and pressure levels via the CDS time-series datasets.
 - Bounding box extended south to 22 N.
+- Pass/fail criteria for the placebo, lag, control-city, gradient and skill checks are now fixed in code and
+  evaluated on bootstrap intervals; row counts are reported for all four cities (both from the synopsis review).
 - Hyperparameters are now tuned by nested season-blocked cross-validation instead of fixed by hand; naive baselines,
   training error and a learning curve are reported alongside held-out skill.
 - Added a hazardous-day logistic model, mutual-information feature relevance, a maximum-likelihood check of the
@@ -139,7 +179,7 @@ fire feature is 11th (300 km lag-1 FRP, 0.02).
 - Station coordinates still approximate (AirNow metadata no longer online); nearest ERA5 grid point is < 10 km away.
 - The Punjab EPD extension is deferred; the core dataset is complete without it.
 
-## 6. Comparison with published work
+## 7. Comparison with published work
 
 Delhi chemical-transport studies put nonlocal fires at about 20% of October-November PM2.5 (Kulkarni et al. 2020,
 WRF-Chem) and 15% of November PM2.5 (Beig et al. 2020, SAFAR), with daily peaks of 50-75%. Our Lahore season average
@@ -149,7 +189,7 @@ R² of 0.67 is on held-out seasons. No published Lahore study uses multi-season 
 placebo or a control city; the 2026 Scientific Reports paper on the November 2024 haze reports a raw correlation of
 0.02 between Lahore PM2.5 and fire radiative power, which is what one expects before controlling for weather.
 
-## 7. Interim run for comparison (Open-Meteo weather, 100 m wind, before the CDS download)
+## 8. Interim run for comparison (Open-Meteo weather, 100 m wind, before the CDS download)
 
 Weather-only R² 0.68; Lahore share 12-14%, Peshawar 7-12%, Islamabad 1-2%, Karachi 4-9%; upwind 150 km
 coefficients +0.05 to +0.11 at every lag, downwind near zero. The interim weather agreed with the final ERA5

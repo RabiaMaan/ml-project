@@ -88,6 +88,24 @@ Figures and tables are in results/eda/ (index: results/eda/EDA.md).
 | Lahore    | 123.83 |    88.83 | 97.05 |       1.46 |      -0.08 |
 | Peshawar  |  82.21 |    64.46 | 60.48 |       2.43 |      -0.11 |
 
+### Row counts per city
+| station   |   station_days_all_months |   smog_season_rows |   seasons_with_data |   days_over_150 | first_day   | last_day   |
+|:----------|--------------------------:|-------------------:|--------------------:|----------------:|:------------|:-----------|
+| Islamabad |                      1981 |                710 |                   6 |              44 | 2019-05-02  | 2025-02-28 |
+| Karachi   |                      1607 |                555 |                   6 |              22 | 2019-05-22  | 2025-02-28 |
+| Lahore    |                      1922 |                666 |                   6 |             445 | 2019-05-09  | 2025-02-17 |
+| Peshawar  |                      1963 |                693 |                   6 |             195 | 2019-05-24  | 2025-02-28 |
+
+### Smog-season rows per city and season
+|   season |   Islamabad |   Karachi |   Lahore |   Peshawar |
+|---------:|------------:|----------:|---------:|-----------:|
+|     2019 |         123 |       123 |      123 |        123 |
+|     2020 |         123 |       120 |      121 |        123 |
+|     2021 |          97 |        56 |       73 |        123 |
+|     2022 |         121 |       110 |      111 |        118 |
+|     2023 |         123 |       121 |      116 |         98 |
+|     2024 |         123 |        25 |      122 |        108 |
+
 ### Station-days in the merged table (all months / smog-season Oct-Jan)
 |                     |   all_days |   smog_days |   pm25_mean |
 |:--------------------|-----------:|------------:|------------:|
@@ -259,7 +277,32 @@ Pooled over held-out seasons; target log PM2.5; µg/m³ columns after back-trans
 | ('Peshawar', 2023)  |    0.9 |     1.3 |
 | ('Peshawar', 2024)  |    2.2 |     1.6 |
 
-## 5. Interpretation
+## 5. Validity tests with pre-specified pass/fail criteria (10_validity_tests.py)
+Ridge coefficients are per SD of log(1 + fires) on log PM2.5; intervals from a weekly block bootstrap (300 replicates). Placebo primary rule: downwind not significantly positive and upwind minus downwind above 0; two-sided rule also requires the downwind CI to include 0.
+| test                |   ring_km | lag        | estimate_name                              |   estimate |    ci_lo |    ci_hi | contrast_name                           |   contrast |   contrast_ci_lo |   contrast_ci_hi | verdict   | verdict_two_sided   |
+|:--------------------|----------:|:-----------|:-------------------------------------------|-----------:|---------:|---------:|:----------------------------------------|-----------:|-----------------:|-----------------:|:----------|:--------------------|
+| P placebo           |        50 | 0          | downwind coef                              |     0.05   |   0.0159 |   0.0894 | upwind - downwind                       |    -0.0532 |          -0.1022 |          -0.005  | FAIL      | FAIL                |
+| P placebo           |        50 | 1          | downwind coef                              |     0.0367 |   0.0036 |   0.0684 | upwind - downwind                       |    -0.0525 |          -0.0956 |          -0.0135 | FAIL      | FAIL                |
+| L lag decay         |        50 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |    -0.0181 |  -0.067  |   0.0282 | (lag0+lag1) - (lag2+lag3)               |    -0.0056 |          -0.0879 |           0.0719 | FAIL      | nan                 |
+| P placebo           |       150 | 0          | downwind coef                              |    -0.0441 |  -0.0764 |  -0.0116 | upwind - downwind                       |     0.0438 |           0.0046 |           0.0812 | PASS      | FAIL                |
+| P placebo           |       150 | 1          | downwind coef                              |    -0.0266 |  -0.0572 |  -0.0034 | upwind - downwind                       |     0.0073 |          -0.0323 |           0.0448 | FAIL      | FAIL                |
+| L lag decay         |       150 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |    -0.0195 |  -0.064  |   0.0255 | (lag0+lag1) - (lag2+lag3)               |    -0.0521 |          -0.1094 |           0.0026 | FAIL      | nan                 |
+| P placebo           |       300 | 0          | downwind coef                              |    -0.0301 |  -0.0566 |  -0.007  | upwind - downwind                       |     0.061  |           0.0306 |           0.1034 | PASS      | FAIL                |
+| P placebo           |       300 | 1          | downwind coef                              |    -0.001  |  -0.0239 |   0.0223 | upwind - downwind                       |     0.0411 |           0.0111 |           0.0737 | PASS      | PASS                |
+| L lag decay         |       300 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |     0.0727 |   0.0307 |   0.1129 | (lag0+lag1) - (lag2+lag3)               |     0.0502 |           0.0045 |           0.1031 | PASS      | nan                 |
+| C control city      |       nan | nan        | Karachi season-mean E1 share (%)           |     8.8341 |   4.9    |  16.2    | fraction of seasons whose CI includes 0 |     0      |         nan      |         nan      | FAIL      | nan                 |
+| G distance gradient |       nan | nan        | Lahore season-mean E1 share (%)            |    13.6772 | nan      | nan      | max(Islamabad, Peshawar) share (%)      |     1.0987 |         nan      |         nan      | PASS      | nan                 |
+| S skill             |       nan | nan        | largest RMSE(log) change from adding fires |     0.001  | nan      | nan      | nan                                     |   nan      |         nan      |         nan      | PASS      | nan                 |
+
+### Weather-only residual vs fires by ring and lag (Pearson), Lahore
+|   lag |   ('corr_resid_downwind', 50) |   ('corr_resid_downwind', 150) |   ('corr_resid_downwind', 300) |   ('corr_resid_upwind', 50) |   ('corr_resid_upwind', 150) |   ('corr_resid_upwind', 300) |
+|------:|------------------------------:|-------------------------------:|-------------------------------:|----------------------------:|-----------------------------:|-----------------------------:|
+|     0 |                         0.025 |                         -0.026 |                         -0.035 |                       0.011 |                        0.029 |                        0.079 |
+|     1 |                         0.057 |                         -0.013 |                         -0.049 |                      -0.002 |                        0.038 |                        0.119 |
+|     2 |                         0.078 |                          0.011 |                          0.004 |                       0.031 |                        0.049 |                        0.084 |
+|     3 |                         0.07  |                          0.015 |                          0.009 |                       0.035 |                        0.068 |                        0.036 |
+
+## 6. Interpretation
 ### Ridge standardised coefficients on fire counts: upwind vs downwind placebo, by ring and lag
 |          |   down |     up |
 |:---------|-------:|-------:|
@@ -295,7 +338,7 @@ Pooled over held-out seasons; target log PM2.5; µg/m³ columns after back-trans
 | log_fire_up_r300_l1_w45_n   |           0.018 |
 | wdir_cos                    |           0.011 |
 
-## 6. Diagnostics (09_diagnostics.py)
+## 7. Diagnostics (09_diagnostics.py)
 ### Logistic regression: hazardous days (PM2.5 > 150 µg/m³), leave-one-season-out
 | features      | subset       |    n |   positives |   auc |   average_precision |   log_loss |   brier |   recall@0.5 |   f1@0.5 |
 |:--------------|:-------------|-----:|------------:|------:|--------------------:|-----------:|--------:|-------------:|---------:|

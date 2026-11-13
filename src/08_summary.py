@@ -25,6 +25,12 @@ md += ["## 2. Exploratory analysis", "Figures and tables are in results/eda/ (in
        "### Target skewness, raw vs log", table(pd.read_csv(E / "target_skewness.csv", index_col=0))]
 
 df = pd.read_parquet("data/processed/station_day.parquet")
+s0 = df[df.smog_season]
+md += ["### Row counts per city",
+       table(pd.DataFrame({"station_days_all_months": df.groupby("station").size(), "smog_season_rows": s0.groupby("station").size(),
+                           "seasons_with_data": s0.groupby("station").season.nunique(), "days_over_150": (s0.pm25_mean > 150).groupby(s0.station).sum(),
+                           "first_day": df.groupby("station").date.min().dt.date, "last_day": df.groupby("station").date.max().dt.date})),
+       "### Smog-season rows per city and season", table(s0.groupby(["station", "season"]).size().unstack(0))]
 md += ["### Station-days in the merged table (all months / smog-season Oct-Jan)"]
 t = df.groupby(["station", "season"]).agg(all_days=("date", "size"), smog_days=("smog_season", "sum"),
                                           pm25_mean=("pm25_mean", "mean")).round(1)
@@ -70,12 +76,20 @@ rows = []
 for c in fc.index:
     p = c.replace("log_fire_", "").split("_")
     rows.append({"sector": p[0], "ring_km": int(p[1][1:]), "lag": int(p[2][1:]), "coef": round(fc[c], 3)})
-md += ["## 5. Interpretation", "### Ridge standardised coefficients on fire counts: upwind vs downwind placebo, by ring and lag",
+V = csv("validity_tests.csv")
+md += ["## 5. Validity tests with pre-specified pass/fail criteria (10_validity_tests.py)",
+       "Ridge coefficients are per SD of log(1 + fires) on log PM2.5; intervals from a weekly block bootstrap (300 replicates). "
+       "Placebo primary rule: downwind not significantly positive and upwind minus downwind above 0; two-sided rule also requires the downwind CI to include 0.",
+       table(V[["test", "ring_km", "lag", "estimate_name", "estimate", "ci_lo", "ci_hi", "contrast_name", "contrast", "contrast_ci_lo", "contrast_ci_hi", "verdict", "verdict_two_sided"]], index=False)]
+LRc = csv("lag_residual_correlation.csv")
+md += ["### Weather-only residual vs fires by ring and lag (Pearson), Lahore",
+       table(LRc[LRc.subset == "Lahore"].pivot_table(index="lag", columns="ring_km", values=["corr_resid_upwind", "corr_resid_downwind"]).round(3))]
+md += ["## 6. Interpretation", "### Ridge standardised coefficients on fire counts: upwind vs downwind placebo, by ring and lag",
        table(pd.DataFrame(rows).pivot_table(index=["ring_km", "lag"], columns="sector", values="coef"))]
 imp = csv("lgbm_shap_mean_abs.csv", index_col=0).iloc[:, 0]
 md += ["### LightGBM mean |SHAP| top 15 (log PM2.5 units)", table(imp.head(15).round(3).to_frame("mean_abs_shap"))]
 
-md += ["## 6. Diagnostics (09_diagnostics.py)"]
+md += ["## 7. Diagnostics (09_diagnostics.py)"]
 LR = csv("logistic_hazard_days.csv")
 md += ["### Logistic regression: hazardous days (PM2.5 > 150 µg/m³), leave-one-season-out",
        table(LR[["features", "subset", "n", "positives", "auc", "average_precision", "log_loss", "brier", "recall@0.5", "f1@0.5"]], index=False)]

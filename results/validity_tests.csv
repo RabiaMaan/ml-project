@@ -1,0 +1,13 @@
+test,ring_km,lag,estimate_name,estimate,ci_lo,ci_hi,contrast_name,contrast,contrast_ci_lo,contrast_ci_hi,criterion,verdict,verdict_two_sided
+P placebo,50,0,downwind coef,0.05,0.0159,0.0894,upwind - downwind,-0.0532,-0.1022,-0.005,downwind not significantly positive and contrast CI > 0,FAIL,FAIL
+P placebo,50,1,downwind coef,0.0367,0.0036,0.0684,upwind - downwind,-0.0525,-0.0956,-0.0135,downwind not significantly positive and contrast CI > 0,FAIL,FAIL
+L lag decay,50,0+1 vs 2+3,upwind lag0+lag1 coef,-0.0181,-0.067,0.0282,(lag0+lag1) - (lag2+lag3),-0.0056,-0.0879,0.0719,contrast CI > 0,FAIL,
+P placebo,150,0,downwind coef,-0.0441,-0.0764,-0.0116,upwind - downwind,0.0438,0.0046,0.0812,downwind not significantly positive and contrast CI > 0,PASS,FAIL
+P placebo,150,1,downwind coef,-0.0266,-0.0572,-0.0034,upwind - downwind,0.0073,-0.0323,0.0448,downwind not significantly positive and contrast CI > 0,FAIL,FAIL
+L lag decay,150,0+1 vs 2+3,upwind lag0+lag1 coef,-0.0195,-0.064,0.0255,(lag0+lag1) - (lag2+lag3),-0.0521,-0.1094,0.0026,contrast CI > 0,FAIL,
+P placebo,300,0,downwind coef,-0.0301,-0.0566,-0.007,upwind - downwind,0.061,0.0306,0.1034,downwind not significantly positive and contrast CI > 0,PASS,FAIL
+P placebo,300,1,downwind coef,-0.001,-0.0239,0.0223,upwind - downwind,0.0411,0.0111,0.0737,downwind not significantly positive and contrast CI > 0,PASS,PASS
+L lag decay,300,0+1 vs 2+3,upwind lag0+lag1 coef,0.0727,0.0307,0.1129,(lag0+lag1) - (lag2+lag3),0.0502,0.0045,0.1031,contrast CI > 0,PASS,
+C control city,,,Karachi season-mean E1 share (%),8.8341,4.9,16.2,fraction of seasons whose CI includes 0,0.0,,,share < 5 and fraction >= 0.5,FAIL,
+G distance gradient,,,Lahore season-mean E1 share (%),13.6772,,,"max(Islamabad, Peshawar) share (%)",1.0987,,,Lahore > both,PASS,
+S skill,,,largest RMSE(log) change from adding fires,0.001,,,,,,,change <= 0.005,PASS,

@@ -41,6 +41,7 @@ python src/06_models.py            # LOSO ridge / RF / LightGBM with nested seas
 python src/07_attribution.py       # three fire-share estimators with weekly block bootstrap -> results/
 python src/09_diagnostics.py       # logistic hazardous-day model, MLE and residual normality, mutual
                                    # information, gradient-descent check, error analysis -> results/
+python src/10_validity_tests.py    # pre-specified pass/fail criteria for placebo, lag, control city -> results/
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```
@@ -59,4 +60,5 @@ training error. Models: ridge on log PM2.5, random forest, LightGBM with SHAP; l
 hazardous days. Predictions are back-transformed with Duan's smearing factor.
 Fire share via three estimators: zero-fire counterfactual, met normalisation,
 zero-upwind baseline; 95% CIs from a weekly block bootstrap.
-Checks: downwind placebo near zero, effect decays with lag, control city (Karachi).
+Checks: downwind placebo, lag decay, control city (Karachi), distance gradient and skill, each with a
+pass/fail rule fixed in src/10_validity_tests.py and evaluated on bootstrap intervals.
