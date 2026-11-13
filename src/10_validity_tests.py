@@ -24,9 +24,9 @@ Writes results/validity_tests.csv and results/lag_residual_correlation.csv.
 """
 from pathlib import Path
 import numpy as np, pandas as pd
-from common import load_smog_table, make, tuned_params, MET, HW
+from common import load_smog_table, make, tuned_params, MET, HW, NBOOT
 
-out = Path("results"); B = 300; rng = np.random.default_rng(1)
+out = Path("results"); B = NBOOT; rng = np.random.default_rng(1)
 CONTROL_MAX_SHARE, CONTROL_MIN_FRAC_CI0 = 5.0, 0.5
 
 df, FIRE, PLACEBO = load_smog_table()

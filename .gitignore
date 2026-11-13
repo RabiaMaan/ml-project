@@ -8,5 +8,8 @@ data/raw/*
 !data/raw/*/
 data/raw/*/*
 !data/raw/*/SOURCE.md
-data/interim/
-data/processed/
+data/interim/*
+!data/interim/*.parquet
+!data/interim/log_*.csv
+data/processed/*
+!data/processed/station_day.parquet

@@ -11,9 +11,9 @@ Writes results/fire_share_three_estimators.csv and results/fire_share_worst20.cs
 """
 from pathlib import Path
 import numpy as np, pandas as pd
-from common import load_smog_table, make, tuned_params, WEATHER, CAL
+from common import load_smog_table, make, tuned_params, WEATHER, CAL, NBOOT
 
-NBOOT, NDRAW, rng = 300, 40, np.random.default_rng(0)
+NDRAW, rng = 40, np.random.default_rng(0)
 out = Path("results"); out.mkdir(exist_ok=True)
 df, FIRE, _ = load_smog_table()
 UP = [c[4:] for c in FIRE if c.endswith("_n")]

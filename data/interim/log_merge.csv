@@ -1,0 +1,11 @@
+,0
+pm25_station_days,7474
+met_station_days,8520
+fire_feature_station_days,8520
+pm25_days_without_weather_dropped,1
+merged_station_days,7473
+merged_days_missing_fire_features,3
+smog_season_days,2624
+smog_season_days_complete_fire_features,2624
+columns,171
+seasons,"2019,2020,2021,2022,2023,2024"

@@ -1,0 +1,14 @@
+,0
+source,"CDS ERA5 time-series (hourly single levels, 6-hourly pressure levels)"
+grid_point_Lahore,31.500N 74.250E
+days_Lahore,2130
+dropped_Lahore,2
+grid_point_Islamabad,33.750N 73.000E
+days_Islamabad,2130
+dropped_Islamabad,2
+grid_point_Peshawar,34.000N 71.500E
+days_Peshawar,2130
+dropped_Peshawar,2
+grid_point_Karachi,24.750N 67.000E
+days_Karachi,2130
+dropped_Karachi,2

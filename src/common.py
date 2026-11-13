@@ -1,4 +1,5 @@
 """Shared loading and feature definitions for the modelling scripts (06, 07, 09)."""
+import os
 import numpy as np, pandas as pd, yaml
 from sklearn.linear_model import Ridge
 from sklearn.ensemble import RandomForestRegressor
@@ -20,6 +21,12 @@ GRID = {"ridge": [{"alpha": a} for a in np.logspace(-2, 3, 12)],
         "lgbm": [{"num_leaves": n, "learning_rate": r} for n in (7, 15) for r in (0.03, 0.1)]}
 DEFAULT = {"ridge": {"alpha": 10.0}, "rf": {"min_samples_leaf": 5, "max_features": 0.5},
            "lgbm": {"num_leaves": 15, "learning_rate": 0.03}}
+# QUICK=1 in the environment shrinks the grids to the defaults and the bootstraps to 50 replicates,
+# for a fast end-to-end run (used by the Colab notebook); results are then approximate.
+QUICK = os.environ.get("QUICK") == "1"
+if QUICK:
+    GRID = {k: [v] for k, v in DEFAULT.items()}
+NBOOT = 50 if QUICK else 300
 
 
 def load_smog_table():

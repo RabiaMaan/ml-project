@@ -1,0 +1,149 @@
+"""Build notebooks/colab_pipeline.ipynb: a self-contained notebook that carries config.yaml and every
+script in src/ as %%writefile cells, fetches the interim and processed tables from the GitHub repository,
+runs the modelling stage, and displays the results. Rebuild it after any change to src/ or config.yaml:
+
+    python src/make_colab_notebook.py            # QUICK = False in the notebook (full tuning, 300 bootstraps)
+    python src/make_colab_notebook.py --quick OUT # test build with QUICK = True written to OUT
+"""
+import sys
+from pathlib import Path
+import nbformat as nbf
+
+REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
+SCRIPTS = ["common", "download_worldcover", "01_pm25", "02_fires", "03_era5", "03b_met_openmeteo", "03c_era5_timeseries",
+           "04_features", "05_merge", "00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
+           "08_summary", "make_manifest"]
+DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",
+        "data/interim/fire_features.parquet", "data/interim/log_pm25.csv", "data/interim/log_fires.csv",
+        "data/interim/log_met.csv", "data/interim/log_features.csv", "data/interim/log_merge.csv",
+        "data/processed/station_day.parquet"]
+quick = "--quick" in sys.argv
+out_path = Path(sys.argv[sys.argv.index("--quick") + 1]) if quick else Path("notebooks/colab_pipeline.ipynb")
+
+cells = []
+cells.append(f'''# Smoke or Stagnation: self-contained pipeline notebook (CS 871). Runs on Google Colab or locally.
+# Everything needed is in this notebook: config.yaml, every script in src/, the data fetch, the model runs
+# and the result tables. The raw-data stage (3 GB of downloads and a Copernicus key) is optional; by default
+# the interim and processed tables are fetched from the project repository.
+QUICK = {quick}            # True: default hyperparameters and 50 bootstraps, about 5 min. False: full run, 30-60 min on Colab.
+RUN_FROM_RAW = False       # True: download raw AirNow, FIRMS, WorldCover and ERA5 and rebuild the tables (slow, needs ~/.cdsapirc).
+REPO_RAW = "{REPO_RAW}"
+import os, sys, subprocess
+from pathlib import Path
+ROOT = Path("/content/ml-project") if Path("/content").exists() else Path.cwd() / "ml-project"
+for d in ("src", "data/raw", "data/interim", "data/processed", "results", "notebooks"):
+    (ROOT / d).mkdir(parents=True, exist_ok=True)
+os.chdir(ROOT); os.environ["QUICK"] = "1" if QUICK else "0"
+print("working in", ROOT)''')
+cells.append('''subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pandas>=2.2", "pyarrow", "numpy", "scipy", "xarray", "netcdf4",
+                "cdsapi>=0.7", "ecmwf-datastores-client", "rasterio", "pyyaml", "requests", "matplotlib", "scikit-learn",
+                "lightgbm", "shap", "tabulate"], check=True)
+print("packages ready")''')
+cells.append("%%writefile config.yaml\n" + Path("config.yaml").read_text(encoding="utf-8"))
+for name in SCRIPTS:
+    cells.append(f"%%writefile src/{name}.py\n" + Path(f"src/{name}.py").read_text(encoding="utf-8"))
+cells.append('''# Data. Default: fetch the interim and processed tables produced by scripts 01-05 from the repository.
+import requests
+FILES = ''' + repr(DATA) + '''
+if not RUN_FROM_RAW:
+    for rel in FILES:
+        dst = Path(rel)
+        if dst.exists() and dst.stat().st_size > 0:
+            continue
+        r = requests.get(f"{REPO_RAW}/{rel}", timeout=120); r.raise_for_status()
+        dst.write_bytes(r.content); print("fetched", rel, len(r.content) // 1000, "kB")
+    print("data ready")''')
+cells.append('''# Optional raw-data stage. Rebuilds data/interim and data/processed from the original sources.
+# AirNow: EPA-supplied mirror of the embassy archive. FIRMS: NASA yearly country CSVs, no key. WorldCover: ESA tiles (~3 GB).
+# ERA5: CDS point time-series, needs a ~/.cdsapirc with url and key (https://cds.climate.copernicus.eu/how-to-api).
+if RUN_FROM_RAW:
+    import yaml
+    cfg = yaml.safe_load(open("config.yaml")); years = range(2019, 2026)
+    Path("data/raw/airnow").mkdir(exist_ok=True); Path("data/raw/firms").mkdir(exist_ok=True)
+    mirror = "https://raw.githubusercontent.com/dolekhanhdang/Air-Quality-Data-from-U.S.-Embassies/main/Data"
+    for city in cfg["stations"]:
+        for y in years:
+            dst = Path(f"data/raw/airnow/{city}_PM2.5_{y}_YTD.csv")
+            if dst.exists():
+                continue
+            r = requests.get(f"{mirror}/{city}/{y}/{city}_PM2.5_{y}_YTD.csv", timeout=120)
+            if r.ok and r.text.lstrip().startswith("Site"):
+                dst.write_text(r.text); print("airnow", dst.name)
+            else:
+                print("missing on mirror:", city, y)
+    for country in ("Pakistan", "India"):
+        for y in years:
+            dst = Path(f"data/raw/firms/viirs-snpp_{y}_{country}.csv")
+            if dst.exists():
+                continue
+            url = f"https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/{y}/viirs-snpp_{y}_{country}.csv"
+            with requests.get(url, stream=True, timeout=300) as r:
+                r.raise_for_status(); size = int(r.headers.get("Content-Length", 0))
+                with open(dst, "wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+            assert size == 0 or dst.stat().st_size == size, f"truncated download {dst}"
+            print("firms", dst.name)
+    for s in ("download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries", "04_features", "05_merge"):
+        print("=== running", s, flush=True); subprocess.run([sys.executable, f"src/{s}.py"], check=True)''')
+cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, summary.
+for s in ("00_eda", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "08_summary"):
+    print("=== running", s, flush=True)
+    subprocess.run([sys.executable, f"src/{s}.py"], check=True)
+print("done; results in", ROOT / "results")''')
+# Result display cells (same as notebooks/project_walkthrough.ipynb)
+cells += [
+r'''import numpy as np, pandas as pd, yaml
+from IPython.display import Image, display
+pd.set_option("display.width", 200); pd.set_option("display.max_columns", 40)
+R, E, I = Path("results"), Path("results/eda"), Path("data/interim")
+logs = {p.stem: pd.read_csv(p, index_col=0).iloc[:, 0] for p in sorted(I.glob("log_*.csv"))}
+for k, v in logs.items():
+    print(f"--- {k}"); print(v.to_string()); print()''',
+r'''df = pd.read_parquet("data/processed/station_day.parquet")
+smog = df[df.smog_season]
+print(df.shape, "station-days;", len(smog), "smog-season rows")
+pd.DataFrame({"station_days": df.groupby("station").size(), "smog_rows": smog.groupby("station").size(),
+              "seasons": smog.groupby("station").season.nunique(), "days_over_150": (smog.pm25_mean > 150).groupby(smog.station).sum(),
+              "first": df.groupby("station").date.min().dt.date, "last": df.groupby("station").date.max().dt.date})''',
+r'''smog.groupby(["station", "season"]).size().unstack(0)''',
+r'''for name in ["fig_pm25_distribution", "fig_seasonal_cycle", "fig_pm25_daily_series", "fig_fires_monthly",
+             "fig_fire_map_oct_nov", "fig_correlation_matrix", "fig_lahore_fires_vs_pm25"]:
+    display(Image(filename=str(E / f"{name}.png"), width=900))''',
+r'''pd.read_csv(R / "loso_scores_pooled.csv")''',
+r'''pd.read_csv(R / "loso_train_vs_test.csv")''',
+r'''display(Image(filename=str(R / "fig_learning_curve.png"), width=600))
+display(Image(filename=str(R / "fig_lahore_loso_timeseries.png"), width=1000))''',
+r'''A = pd.read_csv(R / "fire_share_three_estimators.csv")
+A["cell"] = A.fire_share_pct.round(1).astype(str) + " [" + A.ci_lo.round(1).astype(str) + ", " + A.ci_hi.round(1).astype(str) + "]"
+display(A.pivot_table(index=["station", "season"], columns=["estimator", "model"], values="cell", aggfunc="first"))
+A.groupby(["station", "estimator", "model"]).fire_share_pct.mean().round(1).unstack(["estimator", "model"])''',
+r'''pd.read_csv(R / "fire_share_worst20.csv").pivot_table(index=["station", "season"], columns="model", values="fire_share_pct").round(1)''',
+r'''V = pd.read_csv(R / "validity_tests.csv")
+V[["test", "ring_km", "lag", "estimate_name", "estimate", "ci_lo", "ci_hi", "contrast", "contrast_ci_lo", "contrast_ci_hi", "verdict", "verdict_two_sided"]]''',
+r'''coef = pd.read_csv(R / "ridge_coefficients_standardised.csv", index_col=0).iloc[:, 0]
+rows = []
+for c in coef.index:
+    if "fire_" in c and c.endswith("_n"):
+        p = c.replace("log_fire_", "").split("_")
+        rows.append({"sector": p[0], "ring_km": int(p[1][1:]), "lag": int(p[2][1:]), "coef": round(coef[c], 3)})
+display(pd.DataFrame(rows).pivot_table(index=["ring_km", "lag"], columns="sector", values="coef"))
+display(Image(filename=str(R / "fig_shap_summary.png"), width=700))
+pd.read_csv(R / "lgbm_shap_mean_abs.csv", index_col=0).head(15)''',
+r'''display(pd.read_csv(R / "logistic_hazard_days.csv"))
+display(pd.read_csv(R / "mle_distribution_fit.csv").pivot(index="subset", columns="distribution", values="aic").round(0))
+display(Image(filename=str(R / "fig_residual_qq.png"), width=800))
+pd.read_csv(R / "residual_normality.csv")''',
+r'''display(Image(filename=str(R / "fig_mutual_information.png"), width=650))
+display(pd.read_csv(R / "feature_relevance_mutual_information.csv").head(15))
+display(Image(filename=str(R / "fig_gradient_descent.png"), width=600))
+pd.read_csv(R / "gradient_descent_check.csv")[["iteration", "loss", "max_abs_diff_vs_closed_form"]]''',
+r'''display(pd.read_csv(R / "worst_predicted_days.csv").head(10))
+print((R / "SUMMARY.md").read_text(encoding="utf-8")[:3000])''',
+]
+nb = nbf.v4.new_notebook()
+nb.cells = [nbf.v4.new_code_cell(c) for c in cells]
+nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+out_path.parent.mkdir(parents=True, exist_ok=True)
+nbf.write(nb, str(out_path))
+print("wrote", out_path, len(cells), "cells, QUICK =", quick)
