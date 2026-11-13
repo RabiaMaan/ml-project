@@ -13,3 +13,6 @@ data/interim/*
 !data/interim/log_*.csv
 data/processed/*
 !data/processed/station_day.parquet
+
+# scratch copy a notebook run creates when opened outside a clone
+notebooks/ml-project/

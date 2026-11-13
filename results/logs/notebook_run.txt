@@ -1,0 +1,884 @@
+[NbConvertApp] Converting notebook colab_pipeline.ipynb to notebook
+F:\SEECS\Semester 1\ML\ml-project\.venv\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: F:\SEECS\Semester 1\ML\ml-project\.venv\Scripts\python.exe -m pip install --upgrade pip
+# Exploratory data analysis
+
+Merged table: 7,469 station-days, 70 columns, 2019-05-02 to 2025-02-28.
+Smog-season (Oct-Jan) rows: 2,620. Cropland fires in the box: 932,477.
+
+## 1. Coverage
+Station-days per season (season = May-April year, labelled by its starting year).
+|                     |   days |   smog_days |   pm25_mean |   pm25_median |   pm25_max |
+|:--------------------|-------:|------------:|------------:|--------------:|-----------:|
+| ('Islamabad', 2019) |    363 |         123 |        49.4 |          39.9 |      170.7 |
+| ('Islamabad', 2020) |    359 |         123 |        48.2 |          37   |      158   |
+| ('Islamabad', 2021) |    273 |          97 |        51.2 |          43.1 |      217.5 |
+| ('Islamabad', 2022) |    329 |         121 |        51.5 |          41.2 |      219.6 |
+| ('Islamabad', 2023) |    366 |         123 |        58.2 |          39.6 |      252.1 |
+| ('Islamabad', 2024) |    291 |         123 |        58.1 |          45   |      223.2 |
+| ('Karachi', 2019)   |    341 |         123 |        48   |          37.8 |      153.6 |
+| ('Karachi', 2020)   |    345 |         120 |        54.3 |          35.3 |      221.5 |
+| ('Karachi', 2021)   |    295 |          56 |        42.9 |          31.2 |      191.1 |
+| ('Karachi', 2022)   |    302 |         110 |        47.1 |          32.5 |      233.2 |
+| ('Karachi', 2023)   |    272 |         121 |        51.9 |          31.4 |      194.1 |
+| ('Karachi', 2024)   |     52 |          25 |        77.9 |          79.2 |      174.2 |
+| ('Lahore', 2019)    |    356 |         123 |       113.7 |          86.9 |      471.2 |
+| ('Lahore', 2020)    |    357 |         121 |       120.9 |          86.5 |      452.2 |
+| ('Lahore', 2021)    |    270 |          73 |       124.6 |          91.6 |      511.8 |
+| ('Lahore', 2022)    |    338 |         107 |       117.6 |          89.8 |      491.7 |
+| ('Lahore', 2023)    |    342 |         116 |       122.8 |          76.8 |      502.3 |
+| ('Lahore', 2024)    |    255 |         122 |       152.7 |         113.7 |      621.1 |
+| ('Peshawar', 2019)  |    343 |         123 |        75.4 |          62   |      397.1 |
+| ('Peshawar', 2020)  |    345 |         123 |        79.9 |          65.6 |      305.7 |
+| ('Peshawar', 2021)  |    318 |         123 |        93.2 |          77.3 |      423.9 |
+| ('Peshawar', 2022)  |    349 |         118 |        76.9 |          60.2 |      575   |
+| ('Peshawar', 2023)  |    339 |          98 |        90   |          56.9 |      504.7 |
+| ('Peshawar', 2024)  |    269 |         108 |        77.9 |          62   |      312   |
+
+Record gaps against the full study period (monitor outages and days failing the 18-hour rule).
+| station   |   days_in_period |   days_present |   days_missing |   longest_gap_days | longest_gap_start   | longest_gap_end     |
+|:----------|-----------------:|---------------:|---------------:|-------------------:|:--------------------|:--------------------|
+| Islamabad |             2131 |           1981 |            150 |                 44 | 2021-07-13 00:00:00 | 2021-08-25 00:00:00 |
+| Karachi   |             2131 |           1607 |            524 |                333 | 2024-02-09 00:00:00 | 2025-01-06 00:00:00 |
+| Lahore    |             2131 |           1918 |            213 |                 48 | 2021-10-21 00:00:00 | 2021-12-07 00:00:00 |
+| Peshawar  |             2131 |           1963 |            168 |                 23 | 2019-05-01 00:00:00 | 2019-05-23 00:00:00 |
+
+## 2. Missing values
+Fire features are missing only when the transport wind is missing on a lag day.
+|                                        |   non_null |   missing_pct |
+|:---------------------------------------|-----------:|--------------:|
+| station                                |       7469 |          0    |
+| date                                   |       7469 |          0    |
+| pm25_mean                              |       7469 |          0    |
+| pm25_max                               |       7469 |          0    |
+| n_hours                                |       7469 |          0    |
+| blh_mean                               |       7469 |          0    |
+| blh_min                                |       7469 |          0    |
+| t2m                                    |       7469 |          0    |
+| rh                                     |       7469 |          0    |
+| rain_mm                                |       7469 |          0    |
+| met_hours                              |       7469 |          0    |
+| ws10                                   |       7469 |          0    |
+| pl_steps                               |       7469 |          0    |
+| ws925                                  |       7469 |          0    |
+| wdir_from925                           |       7469 |          0    |
+| ws850                                  |       7469 |          0    |
+| wdir_from850                           |       7469 |          0    |
+| season                                 |       7469 |          0    |
+| day_of_season                          |       7469 |          0    |
+| weekday                                |       7469 |          0    |
+| smog_season                            |       7469 |          0    |
+| log_pm25                               |       7469 |          0    |
+| fire_* (24 count columns, any missing) |       7466 |          0.04 |
+
+## 3. Target distribution
+![](fig_pm25_distribution.png)
+Skewness of the daily mean on the raw and log scales (the log target is used for all regressions).
+| station   |   mean |   median |   std |   skew_raw |   skew_log |
+|:----------|-------:|---------:|------:|-----------:|-----------:|
+| Islamabad |  52.68 |    40.79 | 35.64 |       1.71 |       0.1  |
+| Karachi   |  49.86 |    34.54 | 35.46 |       1.43 |       0.14 |
+| Lahore    | 124.06 |    88.98 | 97.02 |       1.46 |      -0.06 |
+| Peshawar  |  82.21 |    64.46 | 60.48 |       2.43 |      -0.11 |
+
+## 4. Seasonal cycle and daily series
+![](fig_seasonal_cycle.png)
+|   month |   Islamabad |   Karachi |   Lahore |   Peshawar |
+|--------:|------------:|----------:|---------:|-----------:|
+|       1 |       103.1 |      92.8 |    219.5 |      141.3 |
+|       2 |        66.6 |      64.5 |    152.9 |       92.2 |
+|       3 |        38.8 |      46.1 |     92.2 |       61.8 |
+|       4 |        30   |      32   |     74.5 |       47.1 |
+|       5 |        31   |      26.6 |     81.4 |       46.1 |
+|       6 |        34.9 |      27.6 |     69.5 |       53.5 |
+|       7 |        28.2 |      25.6 |     48.9 |       45   |
+|       8 |        26.4 |      24.5 |     46.7 |       43.6 |
+|       9 |        33.8 |      28.4 |     64.9 |       59   |
+|      10 |        47.6 |      46.3 |    136.5 |       89.9 |
+|      11 |        71.5 |      83.9 |    240.4 |      127.8 |
+|      12 |       104.2 |      92.4 |    262.8 |      161.3 |
+
+![](fig_pm25_daily_series.png)
+## 5. Fires
+![](fig_fires_monthly.png)
+Cropland fire detections in the main burning months (April-May wheat, October-November rice).
+|   year |     4 |     5 |    10 |    11 |
+|-------:|------:|------:|------:|------:|
+|   2019 | 16052 | 36167 | 24305 | 36522 |
+|   2020 | 26038 | 25770 | 36421 | 56562 |
+|   2021 | 24083 | 19099 | 24697 | 81057 |
+|   2022 | 27894 | 18644 | 21903 | 44056 |
+|   2023 | 16458 | 20076 | 15888 | 35503 |
+|   2024 | 10539 | 27738 | 11755 | 22488 |
+|   2025 | 28320 | 27302 |  9774 | 20965 |
+
+![](fig_fire_map_oct_nov.png)
+## 6. Correlations among model inputs (smog season, Spearman)
+![](fig_correlation_matrix.png)
+Note the shared seasonality: fires, boundary layer and day_of_season move together.
+|               |   log_pm25 |   blh_mean |   blh_min |   t2m |    rh |   rain_mm |   ws10 |   ws925 |   day_of_season |   up_r50_l0 |   up_r150_l0 |   up_r300_l0 |   up_r300_l1 |   down_r300_l0 |
+|:--------------|-----------:|-----------:|----------:|------:|------:|----------:|-------:|--------:|----------------:|------------:|-------------:|-------------:|-------------:|---------------:|
+| log_pm25      |       1    |      -0.43 |     -0.43 | -0.38 |  0.14 |     -0.13 |  -0.37 |   -0.19 |            0.34 |        0.22 |         0.36 |         0.27 |         0.28 |          -0    |
+| blh_mean      |      -0.43 |       1    |      0.53 |  0.72 | -0.2  |      0.13 |   0.47 |    0.32 |           -0.48 |        0.17 |         0.12 |         0.25 |         0.22 |          -0.18 |
+| blh_min       |      -0.43 |       0.53 |      1    |  0.38 | -0.05 |      0.11 |   0.79 |    0.58 |           -0.05 |       -0.09 |        -0.09 |         0.09 |         0.11 |          -0.34 |
+| t2m           |      -0.38 |       0.72 |      0.38 |  1    | -0.25 |     -0.08 |   0.35 |    0.12 |           -0.78 |        0.26 |         0.15 |         0.21 |         0.2  |           0.02 |
+| rh            |       0.14 |      -0.2  |     -0.05 | -0.25 |  1    |      0.41 |  -0.13 |    0.04 |            0.17 |        0.06 |         0.17 |        -0.01 |         0.05 |          -0.16 |
+| rain_mm       |      -0.13 |       0.13 |      0.11 | -0.08 |  0.41 |      1    |  -0.07 |    0.05 |            0    |       -0.1  |        -0.14 |        -0.21 |        -0.11 |          -0.17 |
+| ws10          |      -0.37 |       0.47 |      0.79 |  0.35 | -0.13 |     -0.07 |   1    |    0.77 |            0    |       -0.02 |         0.04 |         0.18 |         0.19 |          -0.2  |
+| ws925         |      -0.19 |       0.32 |      0.58 |  0.12 |  0.04 |      0.05 |   0.77 |    1    |            0.09 |        0.04 |         0.16 |         0.22 |         0.21 |          -0.15 |
+| day_of_season |       0.34 |      -0.48 |     -0.05 | -0.78 |  0.17 |      0    |   0    |    0.09 |            1    |       -0.24 |        -0.07 |         0.01 |         0.02 |          -0.25 |
+| up_r50_l0     |       0.22 |       0.17 |     -0.09 |  0.26 |  0.06 |     -0.1  |  -0.02 |    0.04 |           -0.24 |        1    |         0.6  |         0.38 |         0.33 |           0.25 |
+| up_r150_l0    |       0.36 |       0.12 |     -0.09 |  0.15 |  0.17 |     -0.14 |   0.04 |    0.16 |           -0.07 |        0.6  |         1    |         0.63 |         0.53 |           0.08 |
+| up_r300_l0    |       0.27 |       0.25 |      0.09 |  0.21 | -0.01 |     -0.21 |   0.18 |    0.22 |            0.01 |        0.38 |         0.63 |         1    |         0.62 |          -0.28 |
+| up_r300_l1    |       0.28 |       0.22 |      0.11 |  0.2  |  0.05 |     -0.11 |   0.19 |    0.21 |            0.02 |        0.33 |         0.53 |         0.62 |         1    |          -0.16 |
+| down_r300_l0  |      -0    |      -0.18 |     -0.34 |  0.02 | -0.16 |     -0.17 |  -0.2  |   -0.15 |           -0.25 |        0.25 |         0.08 |        -0.28 |        -0.16 |           1    |
+
+## 7. Lahore: fire exposure against PM2.5 inside boundary-layer terciles
+![](fig_lahore_fires_vs_pm25.png)
+Mean PM2.5 (µg/m³) and day counts by fire bin (columns: BLH tercile).
+| log1p upwind fires r300 lag1   |   ('days', 'low BLH') |   ('days', 'mid BLH') |   ('days', 'high BLH') |   ('pm25', 'low BLH') |   ('pm25', 'mid BLH') |   ('pm25', 'high BLH') |
+|:-------------------------------|----------------------:|----------------------:|-----------------------:|----------------------:|----------------------:|-----------------------:|
+| (-0.1, 0.5]                    |                    45 |                    53 |                     84 |                 262.5 |                 227.1 |                  142   |
+| (0.5, 2.0]                     |                    81 |                    81 |                     55 |                 237.6 |                 200.6 |                  164.1 |
+| (2.0, 4.0]                     |                    85 |                    71 |                     60 |                 272.6 |                 218.6 |                  166.9 |
+| (4.0, 6.0]                     |                    10 |                    15 |                     18 |                 257.1 |                 307.1 |                  242.3 |
+| (6.0, 10.0]                    |                   nan |                   nan |                      4 |                 nan   |                 nan   |                  152.4 |
+
+## 8. November transport-wind direction (925 hPa, % of days by compass sector)
+| station   |   N |   NE |   E |   SE |   S |   SW |   W |   NW |
+|:----------|----:|-----:|----:|-----:|----:|-----:|----:|-----:|
+| Islamabad |  56 |   24 |  13 |    1 |   0 |    0 |   0 |    7 |
+| Karachi   |   6 |   33 |  28 |    2 |   2 |    2 |  16 |   10 |
+| Lahore    |  17 |    3 |   8 |    7 |   3 |    4 |  20 |   38 |
+| Peshawar  |  16 |    3 |   4 |    0 |   0 |    1 |   4 |   73 |
+
+## 9. Weekday effect (smog season mean PM2.5, µg/m³)
+|     |   Islamabad |   Karachi |   Lahore |   Peshawar |
+|:----|------------:|----------:|---------:|-----------:|
+| Mon |        80.1 |      76.6 |    205.4 |      129.7 |
+| Tue |        83   |      82.7 |    204.1 |      125   |
+| Wed |        82.7 |      80.4 |    222.3 |      132.3 |
+| Thu |        83.1 |      81   |    230.1 |      128.2 |
+| Fri |        81   |      75.7 |    223.7 |      130.7 |
+| Sat |        81.9 |      79.3 |    210.2 |      135.1 |
+| Sun |        79.6 |      74.5 |    197.2 |      127   |
+
+       layer                                                                       check  count                                                                                                                                                                                                                                                      note
+PM2.5 hourly                                          rows with QC flag other than Valid   2543                                                                                                                                                                                                                                     removed by 01_pm25.py
+PM2.5 hourly                                                             negative values    196                                                                                                                                                                                                                          removed by the 0-1500 range rule
+PM2.5 hourly                                                           values above 1500      0                                                                                                                                                                                                                          removed by the 0-1500 range rule
+PM2.5 hourly                                                                 exact zeros    112                                                                                                                                                                                                                 kept; a true zero is implausible but rare
+PM2.5 hourly                                                     duplicate station-hours      0                                                                                                                                                                                                                                     removed by 01_pm25.py
+PM2.5 hourly                                          hour-to-hour jumps above 500 ug/m3     15                                                                                                                                                                                                               kept; checked against the daily rules below
+PM2.5 hourly             runs of 6+ identical consecutive non-zero values (stuck sensor)      4                                                                                                                                                                             Islamabad 2022-05-16; Lahore 2020-05-01; Lahore 2020-05-03; Lahore 2024-05-25
+PM2.5 hourly                        days containing an hour-to-hour jump above 500 ug/m3     13 Lahore 2019-06-03; Lahore 2019-11-07; Lahore 2019-11-26; Lahore 2020-01-27; Lahore 2020-03-01; Lahore 2020-03-20; Lahore 2020-05-06; Lahore 2020-12-17; Lahore 2020-12-25; Lahore 2021-02-18; Lahore 2022-04-08; Peshawar 2019-06-03; Peshawar 2021-12-12
+ PM2.5 daily                                                        daily mean above 600      1                                                                                                                                                                                                                                         Lahore 2024-11-14
+ PM2.5 daily implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)      4                                                                                                                                                                                Lahore 2022-11-19; Lahore 2022-11-20; Lahore 2022-11-21; Lahore 2022-11-22
+ PM2.5 daily                 days with 18-23 valid hours (kept, mean of available hours)    772                                                                                                                                                                                                                                                          
+ PM2.5 daily                     days removed by the implausible-dip rule in 05_merge.py      4                                                                                                                                                                                Lahore 2022-11-19; Lahore 2022-11-20; Lahore 2022-11-21; Lahore 2022-11-22
+     weather                                            relative humidity outside 0-105%      0                                                                                                                                                                                                                                                          
+     weather                                      boundary layer height <= 0 or > 5000 m      0                                                                                                                                                                                                                                                          
+     weather                                                10 m wind speed above 25 m/s      0                                                                                                                                                                                                                                                          
+     weather                                         2 m temperature outside -10 to 50 C      0                                                                                                                                                                                                                                                          
+     weather                                                               negative rain      0                                                                                                                                                                                                                                                          
+     weather                                      missing station-days inside the period      4                                                                                                                                                                                                        2 per station, the first and last UTC-shifted days
+       fires                                                                    FRP <= 0      0                                                                                                                                                                                                                                                          
+       fires                                                           FRP above 1000 MW      0                                                                                                                                                                                                                kept; large but physical for stubble fires
+       fires                         duplicate detections (same point, same acquisition)      0                                                                                                                                                                                                                                                          
+       fires                                                    outside the bounding box      0                                                                                                                                                                                                                                                          
+
+station       date                                                                        flag  pm25_mean  prev_day  next_day  n_hours  pm25_max
+ Lahore 2024-11-14                                                        daily mean above 600      621.1     297.0     478.2     24.0     939.0
+ Lahore 2022-11-19 implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)       11.4     133.4      10.8     24.0      19.0
+ Lahore 2022-11-20 implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)       10.8      11.4      17.8     24.0      17.0
+ Lahore 2022-11-21 implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)       17.8      10.8      10.0     24.0     108.0
+ Lahore 2022-11-22 implausible dip run (<20 for <=5 days next to a day >100, no rain, Oct-Jan)       10.0      17.8       NaN     19.0      14.0
+persistence baseline: 2575 of 2620 days have an observed previous day
+weather                  ridge season 2019: held-out RMSE(log) 0.380 train 0.422  params {'alpha': np.float64(123.28467394420659)}
+weather                  ridge season 2020: held-out RMSE(log) 0.474 train 0.401  params {'alpha': np.float64(123.28467394420659)}
+weather                  ridge season 2021: held-out RMSE(log) 0.436 train 0.412  params {'alpha': np.float64(123.28467394420659)}
+weather                  ridge season 2022: held-out RMSE(log) 0.392 train 0.419  params {'alpha': np.float64(123.28467394420659)}
+weather                  ridge season 2023: held-out RMSE(log) 0.459 train 0.406  params {'alpha': np.float64(43.28761281083057)}
+weather                  ridge season 2024: held-out RMSE(log) 0.447 train 0.409  params {'alpha': np.float64(43.28761281083057)}
+weather                  rf    season 2019: held-out RMSE(log) 0.328 train 0.203  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather                  rf    season 2020: held-out RMSE(log) 0.421 train 0.185  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather                  rf    season 2021: held-out RMSE(log) 0.373 train 0.198  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather                  rf    season 2022: held-out RMSE(log) 0.310 train 0.202  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather                  rf    season 2023: held-out RMSE(log) 0.382 train 0.177  params {'min_samples_leaf': 3, 'max_features': 0.7}
+weather                  rf    season 2024: held-out RMSE(log) 0.373 train 0.200  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather                  lgbm  season 2019: held-out RMSE(log) 0.336 train 0.256  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather                  lgbm  season 2020: held-out RMSE(log) 0.423 train 0.243  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather                  lgbm  season 2021: held-out RMSE(log) 0.373 train 0.255  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather                  lgbm  season 2022: held-out RMSE(log) 0.321 train 0.259  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather                  lgbm  season 2023: held-out RMSE(log) 0.393 train 0.253  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather                  lgbm  season 2024: held-out RMSE(log) 0.372 train 0.258  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather+fires            ridge season 2019: held-out RMSE(log) 0.370 train 0.413  params {'alpha': np.float64(123.28467394420659)}
+weather+fires            ridge season 2020: held-out RMSE(log) 0.464 train 0.392  params {'alpha': np.float64(123.28467394420659)}
+weather+fires            ridge season 2021: held-out RMSE(log) 0.448 train 0.400  params {'alpha': np.float64(123.28467394420659)}
+weather+fires            ridge season 2022: held-out RMSE(log) 0.394 train 0.408  params {'alpha': np.float64(123.28467394420659)}
+weather+fires            ridge season 2023: held-out RMSE(log) 0.452 train 0.396  params {'alpha': np.float64(43.28761281083057)}
+weather+fires            ridge season 2024: held-out RMSE(log) 0.430 train 0.402  params {'alpha': np.float64(43.28761281083057)}
+weather+fires            rf    season 2019: held-out RMSE(log) 0.326 train 0.194  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather+fires            rf    season 2020: held-out RMSE(log) 0.414 train 0.177  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather+fires            rf    season 2021: held-out RMSE(log) 0.365 train 0.174  params {'min_samples_leaf': 3, 'max_features': 0.7}
+weather+fires            rf    season 2022: held-out RMSE(log) 0.314 train 0.178  params {'min_samples_leaf': 3, 'max_features': 0.7}
+weather+fires            rf    season 2023: held-out RMSE(log) 0.379 train 0.173  params {'min_samples_leaf': 3, 'max_features': 0.7}
+weather+fires            rf    season 2024: held-out RMSE(log) 0.378 train 0.190  params {'min_samples_leaf': 3, 'max_features': 0.33}
+weather+fires            lgbm  season 2019: held-out RMSE(log) 0.337 train 0.253  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather+fires            lgbm  season 2020: held-out RMSE(log) 0.413 train 0.240  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather+fires            lgbm  season 2021: held-out RMSE(log) 0.369 train 0.185  params {'num_leaves': 15, 'learning_rate': 0.03}
+weather+fires            lgbm  season 2022: held-out RMSE(log) 0.327 train 0.255  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather+fires            lgbm  season 2023: held-out RMSE(log) 0.395 train 0.249  params {'num_leaves': 7, 'learning_rate': 0.03}
+weather+fires            lgbm  season 2024: held-out RMSE(log) 0.372 train 0.256  params {'num_leaves': 7, 'learning_rate': 0.03}
+
+=== Leave-one-season-out skill (pooled over seasons) ===
+      features       model  rmse_log  mae_log  r2_log_mean  rmse_ugm3  mae_ugm3  rmse_log_train  r2_log_train_mean
+     baseline climatology     0.464    0.355        0.525     64.097    42.906             NaN                NaN
+     baseline persistence     0.373    0.264        0.690     49.912    31.736             NaN                NaN
+      weather        lgbm     0.371    0.279        0.690     53.585    34.744           0.254              0.858
+      weather          rf     0.366    0.272        0.698     53.168    33.755           0.194              0.917
+      weather       ridge     0.432    0.327        0.578     60.989    41.137           0.412              0.629
+weather+fires        lgbm     0.370    0.277        0.692     53.168    34.270           0.243              0.873
+weather+fires          rf     0.364    0.270        0.700     52.629    33.308           0.181              0.928
+weather+fires       ridge     0.426    0.321        0.589     59.437    40.108           0.402              0.646
+
+=== Training vs held-out (overfitting check) ===
+      features model  rmse_log_train  rmse_log_test  r2_log_train_mean  r2_log_test_mean  rmse_gap
+      weather  lgbm           0.254          0.371              0.858             0.690     0.117
+      weather    rf           0.194          0.366              0.917             0.698     0.172
+      weather ridge           0.412          0.432              0.629             0.578     0.020
+weather+fires  lgbm           0.243          0.370              0.873             0.692     0.127
+weather+fires    rf           0.181          0.364              0.928             0.700     0.183
+weather+fires ridge           0.402          0.426              0.646             0.589     0.024
+
+=== Zero-upwind-fire counterfactual share of smog-season PM2.5 (%) ===
+model             lgbm    rf  ridge
+station   season                   
+Islamabad 2019     0.4   0.3    0.9
+          2020     0.9   1.6    1.1
+          2021     1.4   0.6    2.8
+          2022     1.2   0.9    2.1
+          2023     0.9   0.6    1.6
+          2024     1.1   1.1    1.6
+Karachi   2019     6.9   5.3   11.1
+          2020     7.2   7.1   14.6
+          2021     4.6   4.0   10.9
+          2022    11.2   6.0   13.7
+          2023     8.2   6.0   14.3
+          2024    12.9  11.1   17.3
+Lahore    2019    11.6  15.5   16.5
+          2020    12.3  17.0   23.4
+          2021    10.5   9.1   18.5
+          2022    18.3  15.0   29.4
+          2023    19.8  12.7   12.9
+          2024    15.6  21.8   17.3
+Peshawar  2019     0.6   0.2    0.9
+          2020     0.3   0.2    0.7
+          2021     0.3   0.2    1.2
+          2022     0.8   0.2    1.5
+          2023     1.0   0.1    1.5
+          2024     0.9   0.8    1.8
+
+=== Ridge standardised coefficients (alpha=123), fire terms: upwind vs downwind placebo ===
+log_fire_up_r50_l0_w45_n       0.002
+log_fire_up_r150_l0_w45_n      0.003
+log_fire_up_r300_l0_w45_n      0.028
+log_fire_up_r50_l1_w45_n      -0.009
+log_fire_up_r150_l1_w45_n     -0.014
+log_fire_up_r300_l1_w45_n      0.036
+log_fire_up_r50_l2_w45_n       0.009
+log_fire_up_r150_l2_w45_n      0.001
+log_fire_up_r300_l2_w45_n      0.005
+log_fire_up_r50_l3_w45_n      -0.008
+log_fire_up_r150_l3_w45_n      0.031
+log_fire_up_r300_l3_w45_n      0.013
+log_fire_up_r50_l0_w45_frp     0.010
+log_fire_up_r150_l0_w45_frp   -0.007
+log_fire_up_r300_l0_w45_frp    0.011
+log_fire_up_r50_l1_w45_frp    -0.008
+log_fire_up_r150_l1_w45_frp   -0.002
+log_fire_up_r300_l1_w45_frp    0.029
+log_fire_up_r50_l2_w45_frp     0.000
+log_fire_up_r150_l2_w45_frp   -0.002
+log_fire_up_r300_l2_w45_frp    0.022
+log_fire_up_r50_l3_w45_frp     0.006
+log_fire_up_r150_l3_w45_frp    0.002
+log_fire_up_r300_l3_w45_frp   -0.012
+log_fire_down_r50_l0_w45_n     0.032
+log_fire_down_r150_l0_w45_n   -0.033
+log_fire_down_r300_l0_w45_n   -0.031
+log_fire_down_r50_l1_w45_n     0.025
+log_fire_down_r150_l1_w45_n   -0.015
+log_fire_down_r300_l1_w45_n   -0.003
+log_fire_down_r50_l2_w45_n     0.012
+log_fire_down_r150_l2_w45_n   -0.005
+log_fire_down_r300_l2_w45_n    0.032
+log_fire_down_r50_l3_w45_n     0.009
+log_fire_down_r150_l3_w45_n   -0.007
+log_fire_down_r300_l3_w45_n    0.035
+
+=== LightGBM mean |SHAP| (log PM2.5 units, params {'num_leaves': 7, 'learning_rate': 0.03}), top 15 ===
+ day_of_season                  0.213
+st_Lahore                      0.207
+st_Islamabad                   0.117
+ws10                           0.096
+blh_min                        0.086
+blh_mean                       0.074
+rh                             0.055
+t2m                            0.035
+st_Peshawar                    0.034
+ws925                          0.029
+log_fire_up_r300_l1_w45_frp    0.027
+rain_mm                        0.025
+wdir_sin                       0.020
+log_fire_up_r300_l1_w45_n      0.015
+wdir_cos                       0.010
+
+=== Learning curve ===
+                  n_train_days  rmse_train  rmse_test
+n_train_seasons                                     
+1                     428.875       0.081      0.441
+2                     878.125       0.109      0.399
+3                    1309.583       0.141      0.386
+4                    1744.625       0.163      0.375
+5                    2183.333       0.183      0.372
+
+wrote results/ -> ['REPORT_NOTES.md', 'SUMMARY.md', 'data_quality_checks.csv', 'data_quality_flagged_days.csv', 'eda', 'feature_relevance_mutual_information.csv', 'fig_fire_share_ci.png', 'fig_lahore_loso_timeseries.png', 'fig_learning_curve.png', 'fig_model_metrics.png', 'fig_mutual_information.png', 'fig_obs_vs_pred.png', 'fig_placebo_coefficients.png', 'fig_residual_qq.png', 'fig_shap_summary.png', 'fig_wind_vs_fires_lahore.png', 'fire_share_three_estimators.csv', 'fire_share_worst20.csv', 'fire_share_zero_fire_counterfactual.csv', 'lag_residual_correlation.csv', 'learning_curve.csv', 'lgbm_shap_mean_abs.csv', 'logs', 'loso_predictions.parquet', 'loso_scores_by_season.csv', 'loso_scores_pooled.csv', 'loso_train_vs_test.csv', 'mle_distribution_fit.csv', 'output', 'residual_normality.csv', 'residuals_by_quintile.csv', 'residuals_by_station_month.csv', 'ridge_coefficients_standardised.csv', 'ridge_fire_coefficients_ci.csv', 'tuned_hyperparameters.csv', 'validity_tests.csv', 'worst_predicted_days.csv']
+=== Fire-attributable share of smog-season PM2.5 (%), 95% weekly-block-bootstrap CI ===
+estimator        E1 zero-fire counterfactual                    E2 met normalisation E3 zero-upwind baseline
+model                                   lgbm              ridge                 lgbm                    none
+station   season                                                                                            
+Islamabad 2019                0.4 [0.1, 0.9]     0.9 [0.2, 2.0]       0.4 [0.1, 0.8]         0.0 [-0.0, 0.0]
+          2020                0.9 [0.4, 1.4]     1.1 [0.4, 1.8]       0.9 [0.4, 1.4]         1.0 [-2.2, 3.9]
+          2021                1.4 [0.6, 2.5]     2.8 [1.6, 4.3]       1.5 [0.8, 2.5]         1.3 [-4.0, 6.0]
+          2022                1.2 [0.4, 2.2]     2.1 [0.6, 3.9]       1.1 [0.5, 2.2]        -1.7 [-3.9, 0.7]
+          2023                0.9 [0.4, 1.5]     1.6 [0.5, 3.0]       1.1 [0.5, 1.8]        -0.1 [-6.0, 4.3]
+          2024                1.1 [0.6, 1.8]     1.6 [0.9, 2.6]       1.2 [0.7, 1.7]        -2.5 [-5.4, 0.1]
+Karachi   2019                6.9 [5.5, 8.2]   11.1 [8.7, 13.6]      9.1 [7.4, 10.7]        6.6 [-0.5, 13.8]
+          2020                7.2 [6.1, 8.2]  14.6 [11.5, 16.9]       8.0 [6.6, 9.2]        8.7 [-1.1, 15.0]
+          2021                4.6 [3.0, 6.2]   10.9 [8.0, 13.3]       4.8 [2.9, 6.4]        12.4 [3.0, 25.3]
+          2022              11.2 [8.0, 13.8]   13.7 [9.5, 17.3]     10.8 [7.6, 13.9]        6.0 [-1.2, 12.2]
+          2023                8.2 [6.4, 9.8]  14.3 [10.5, 17.1]      8.9 [6.9, 10.5]        12.1 [4.9, 17.0]
+          2024             12.9 [10.4, 16.2]  17.3 [12.9, 19.0]     13.3 [9.3, 16.5]        8.5 [-4.5, 14.5]
+Lahore    2019              11.6 [9.5, 13.7]  16.5 [12.3, 20.3]     11.9 [9.3, 13.6]       3.2 [-19.2, 18.5]
+          2020             12.3 [10.1, 14.9]  23.4 [17.5, 29.1]    14.0 [10.8, 17.4]       9.8 [-13.7, 26.0]
+          2021              10.5 [6.5, 14.9]  18.5 [12.2, 25.1]     10.3 [6.9, 13.6]                     NaN
+          2022             18.3 [16.2, 20.6]  29.4 [22.9, 35.7]    19.7 [17.1, 22.0]                     NaN
+          2023             19.8 [15.5, 23.4]   12.9 [9.6, 16.4]    18.7 [15.1, 21.7]                     NaN
+          2024             15.6 [13.2, 18.7]  17.3 [13.6, 20.7]    16.5 [14.4, 19.0]    -37.6 [-64.1, -11.8]
+Peshawar  2019                0.6 [0.1, 1.2]     0.9 [0.1, 2.0]       0.5 [0.1, 1.2]         1.1 [-0.0, 2.8]
+          2020                0.3 [0.1, 0.6]     0.7 [0.1, 1.7]       0.5 [0.1, 1.0]         0.0 [-0.0, 0.0]
+          2021               0.3 [-0.0, 1.0]     1.2 [0.0, 2.9]       0.5 [0.0, 1.4]         0.0 [-0.0, 0.0]
+          2022                0.8 [0.0, 1.9]     1.5 [0.1, 3.2]      0.7 [-0.0, 1.8]         0.0 [-0.0, 0.0]
+          2023                1.0 [0.3, 1.8]     1.5 [0.5, 2.9]       1.0 [0.3, 1.8]         1.1 [-0.0, 3.1]
+          2024                0.9 [0.5, 1.5]     1.8 [1.0, 3.1]       1.2 [0.6, 2.0]        -0.4 [-2.6, 1.3]
+
+=== Lahore, worst 20 days per season, E1 share (%) ===
+model   lgbm  ridge
+season             
+2019    15.1   22.0
+2020    14.0   27.4
+2021    13.6   18.5
+2022    18.6   23.6
+2023    22.2   16.0
+2024    16.3   16.3
+F:\SEECS\Semester 1\ML\ml-project\src\09_diagnostics.py:83: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  "fire_up_r300_l1_w45_n", "fire_up_r150_l0_w45_n"]].round(2)
+
+=== Maximum-likelihood fits to daily PM2.5 (lower AIC is better) ===
+ distribution    gamma  lognormal   normal
+subset                                   
+Islamabad      7117.7     7121.7   7268.0
+Karachi        5618.1     5729.2   5630.3
+Lahore         7927.1     7959.3   8010.6
+Peshawar       7657.8     7614.6   7932.0
+all stations  29680.4    29627.7  30910.9
+
+=== Ridge held-out residuals: normality on log vs raw scale ===
+         residuals    n   mean     std  skewness  excess_kurtosis  shapiro_W  shapiro_p  jarque_bera_p
+        log scale 2620 0.0017  0.4264   -0.4695           4.7826     0.9667        0.0            0.0
+raw scale (µg/m³) 2620 0.8346 59.4312    1.5718           6.8035     0.8927        0.0            0.0
+
+=== Mutual information (bits) with log PM2.5, top 15 ===
+                     feature  mi_bits_with_log_pm25  mi_bits_with_weather_only_residual  abs_pearson  abs_spearman
+                    blh_min                 0.2685                              0.0000       0.4155        0.4254
+                  st_Lahore                 0.2504                              0.0130       0.5254        0.5328
+              day_of_season                 0.2294                              0.0452       0.3532        0.3382
+                        t2m                 0.2146                              0.0237       0.3999        0.3811
+                         rh                 0.2004                              0.0029       0.1330        0.1400
+                   blh_mean                 0.1755                              0.0121       0.4357        0.4307
+                       ws10                 0.1574                              0.0000       0.3694        0.3725
+  log_fire_up_r150_l1_w45_n                 0.1516                              0.0107       0.3672        0.3822
+  log_fire_up_r150_l3_w45_n                 0.1486                              0.0000       0.3714        0.3733
+log_fire_up_r150_l3_w45_frp                 0.1287                              0.0072       0.3709        0.3701
+log_fire_up_r150_l0_w45_frp                 0.1274                              0.0221       0.3567        0.3613
+log_fire_up_r150_l1_w45_frp                 0.1237                              0.0193       0.3720        0.3798
+  log_fire_up_r150_l2_w45_n                 0.1221                              0.0000       0.3733        0.3803
+  log_fire_up_r150_l0_w45_n                 0.1200                              0.0009       0.3533        0.3641
+log_fire_up_r150_l2_w45_frp                 0.1181                              0.0000       0.3762        0.3776
+
+=== 20 worst-predicted days (LightGBM, weather+fires, held out) ===
+  station       date    obs  pred_ugm3  resid_ugm3  resid_log   blh_min  ws10        rh  rain_mm  fire_up_r300_l1_w45_n  fire_up_r150_l0_w45_n
+Peshawar 2023-01-07 574.96     124.85      450.11       1.56 22.790001  1.84 66.760002     0.00                    0.0                    0.0
+  Lahore 2024-11-14 621.12     206.68      414.44       1.13 14.970000  1.29 88.339996     0.15                  130.0                    0.0
+  Lahore 2024-11-06 565.63     172.14      393.49       1.22 14.300000  1.33 75.120003     0.00                    0.0                    0.0
+Peshawar 2024-01-08 504.71     158.16      346.55       1.19 15.910000  1.42 59.009998     0.02                    0.0                    0.0
+  Lahore 2024-11-11 466.58     140.73      325.85       1.23 39.759998  1.81 88.820000     3.83                   28.0                    8.0
+  Lahore 2024-11-08 516.75     193.69      323.06       1.01 42.490002  1.54 79.059998     0.00                  310.0                   96.0
+Peshawar 2024-01-09 455.46     137.39      318.07       1.23 18.780001  1.49 49.980000     0.00                    0.0                    0.0
+  Lahore 2024-11-07 513.88     219.62      294.25       0.88 12.870000  1.25 76.019997     0.00                    0.0                  173.0
+Peshawar 2020-01-01 397.13     116.22      280.91       1.26 28.190001  1.82 60.439999     0.15                    0.0                    0.0
+Peshawar 2024-01-26 398.83     123.67      275.17       1.20 12.300000  1.13 58.660000     0.30                    0.0                    0.0
+  Lahore 2024-11-09 450.50     190.73      259.77       0.89 30.020000  1.52 82.129997     0.00                  315.0                   23.0
+  Lahore 2025-01-03 544.54     287.98      256.56       0.67 16.680000  1.34 89.010002     0.00                    0.0                    0.0
+  Lahore 2024-11-15 478.21     225.89      252.32       0.78 11.500000  1.27 89.059998     0.02                   17.0                    5.0
+  Lahore 2024-11-16 416.58     167.13      249.45       0.95 10.910000  1.68 86.430000     0.02                    2.0                    0.0
+  Lahore 2024-11-10 408.75     160.61      248.14       0.97 19.090000  1.40 84.599998     0.02                   16.0                   15.0
+  Lahore 2024-11-12 447.17     200.61      246.55       0.83 33.380001  1.58 87.059998     0.00                   32.0                  133.0
+Peshawar 2024-01-07 412.50     168.70      243.80       0.93 12.600000  1.36 53.830002     0.00                    0.0                    0.0
+  Lahore 2021-12-15 502.75     261.89      240.86       0.67 11.860000  1.66 80.349998     0.00                   10.0                   18.0
+  Lahore 2019-11-21 460.13     230.99      229.14       0.72 22.270000  1.57 79.339996     0.01                    1.0                    0.0
+Peshawar 2024-01-13 415.75     187.57      228.18       0.83 14.390000  1.36 59.619999     0.00                    0.0                    0.0
+
+=== Mean held-out residual (log) by quintile of boundary layer and upwind fires ===
+ quintile              variable subset   n  var_mean  mean_resid_log  rmse_log  obs_mean
+      Q1               blh_min    all 524    12.627           0.025     0.350   189.114
+      Q2               blh_min    all 524    15.593           0.021     0.313   131.005
+      Q3               blh_min    all 524    20.299          -0.006     0.360   127.703
+      Q4               blh_min    all 524    38.458          -0.010     0.375   111.607
+      Q5               blh_min    all 524   197.123          -0.010     0.440    75.348
+      Q1               blh_min Lahore 133    11.170           0.032     0.301   276.908
+      Q2               blh_min Lahore 132    13.404           0.012     0.317   230.400
+      Q3               blh_min Lahore 132    17.291          -0.011     0.346   216.218
+      Q4               blh_min Lahore 132    26.135           0.022     0.347   195.399
+      Q5               blh_min Lahore 133    52.552          -0.031     0.424   147.188
+      Q1 fire_up_r300_l1_w45_n    all 524     0.000          -0.047     0.280    77.461
+      Q2 fire_up_r300_l1_w45_n    all 524     0.000           0.043     0.451   107.049
+      Q3 fire_up_r300_l1_w45_n    all 524     0.000          -0.013     0.383   127.061
+      Q4 fire_up_r300_l1_w45_n    all 524     2.000           0.019     0.380   157.064
+      Q5 fire_up_r300_l1_w45_n    all 524    39.288           0.020     0.335   166.142
+      Q1 fire_up_r300_l1_w45_n Lahore 133     0.000           0.006     0.374   176.465
+      Q2 fire_up_r300_l1_w45_n Lahore 132     0.689           0.024     0.356   219.600
+      Q3 fire_up_r300_l1_w45_n Lahore 132     3.773          -0.004     0.313   208.234
+      Q4 fire_up_r300_l1_w45_n Lahore 132    11.379          -0.030     0.279   228.717
+      Q5 fire_up_r300_l1_w45_n Lahore 133   102.301           0.027     0.410   233.207
+
+wrote diagnostics to results/
+=== Validity tests with pre-specified criteria ===
+               test ring_km        lag                              estimate_name  estimate   ci_lo   ci_hi  contrast  contrast_ci_lo  contrast_ci_hi verdict verdict_two_sided
+          P placebo      50          0                              downwind coef    0.0319  0.0022  0.0608   -0.0303         -0.0660          0.0034    FAIL              FAIL
+          P placebo      50          1                              downwind coef    0.0250 -0.0033  0.0496   -0.0343         -0.0613         -0.0011    FAIL              FAIL
+        L lag decay      50 0+1 vs 2+3                      upwind lag0+lag1 coef   -0.0067 -0.0420  0.0312   -0.0089         -0.0532          0.0387    FAIL               NaN
+          P placebo     150          0                              downwind coef   -0.0330 -0.0628 -0.0015    0.0356         -0.0018          0.0724    FAIL              FAIL
+          P placebo     150          1                              downwind coef   -0.0150 -0.0435  0.0076    0.0008         -0.0394          0.0514    FAIL              FAIL
+        L lag decay     150 0+1 vs 2+3                      upwind lag0+lag1 coef   -0.0115 -0.0566  0.0468   -0.0423         -0.1006          0.0137    FAIL               NaN
+          P placebo     300          0                              downwind coef   -0.0312 -0.0601 -0.0052    0.0589          0.0268          0.0984    PASS              FAIL
+          P placebo     300          1                              downwind coef   -0.0029 -0.0250  0.0177    0.0386          0.0077          0.0701    PASS              PASS
+        L lag decay     300 0+1 vs 2+3                      upwind lag0+lag1 coef    0.0640  0.0236  0.1051    0.0459         -0.0027          0.0893    FAIL               NaN
+     C control city                              Karachi season-mean E1 share (%)    8.1387  3.0000 16.2000    0.0000             NaN             NaN    FAIL               NaN
+G distance gradient                               Lahore season-mean E1 share (%)   14.8636     NaN     NaN    0.9675             NaN             NaN    PASS               NaN
+            S skill                    largest RMSE(log) change from adding fires   -0.0010     NaN     NaN       NaN             NaN             NaN    PASS               NaN
+
+=== Weather-only residual vs fires (Pearson), Lahore ===
+        corr_resid_downwind               corr_resid_upwind              
+ring_km                 50     150    300               50     150    300
+lag                                                                      
+0                     0.013 -0.006 -0.022             0.026  0.053  0.082
+1                     0.062  0.025 -0.030             0.028  0.072  0.134
+2                     0.096  0.072  0.051             0.081  0.092  0.105
+3                     0.093  0.082  0.064             0.068  0.094  0.056
+Lahore Oct-Jan days with the wind from the south-east quadrant (fires): 13%
+wrote ['fig_fire_share_ci.png', 'fig_lahore_loso_timeseries.png', 'fig_learning_curve.png', 'fig_model_metrics.png', 'fig_mutual_information.png', 'fig_obs_vs_pred.png', 'fig_placebo_coefficients.png', 'fig_residual_qq.png', 'fig_shap_summary.png', 'fig_wind_vs_fires_lahore.png']
+# Pipeline and results summary
+Transport wind level for sectors: 925 hPa
+
+## 1. Data processing logs (rows kept at each step)
+### log_pm25
+|                      |   value |
+|:---------------------|--------:|
+| hourly_rows          |  190878 |
+| in_period            |  183330 |
+| after_qc_valid       |  180787 |
+| out_of_range_removed |     196 |
+| after_dedup          |  180591 |
+| days_total           |    7736 |
+| days_with_18h        |    7474 |
+| days_kept            |    7474 |
+
+### log_fires
+|                          |   value |
+|:-------------------------|--------:|
+| raw_rows                 | 4594762 |
+| in_bbox                  | 1549089 |
+| vegetation_type0         | 1496333 |
+| not_low_conf             | 1262372 |
+| frp_positive             | 1262356 |
+| cropland                 |  933028 |
+| after_persistent         |  932477 |
+| persistent_cells_removed |      15 |
+
+### log_met
+|                      | value                                                                 |
+|:---------------------|:----------------------------------------------------------------------|
+| source               | CDS ERA5 time-series (hourly single levels, 6-hourly pressure levels) |
+| grid_point_Lahore    | 31.500N 74.250E                                                       |
+| days_Lahore          | 2130                                                                  |
+| dropped_Lahore       | 2                                                                     |
+| grid_point_Islamabad | 33.750N 73.000E                                                       |
+| days_Islamabad       | 2130                                                                  |
+| dropped_Islamabad    | 2                                                                     |
+| grid_point_Peshawar  | 34.000N 71.500E                                                       |
+| days_Peshawar        | 2130                                                                  |
+| dropped_Peshawar     | 2                                                                     |
+| grid_point_Karachi   | 24.750N 67.000E                                                       |
+| days_Karachi         | 2130                                                                  |
+| dropped_Karachi      | 2                                                                     |
+
+### log_features
+|                                  | value        |
+|:---------------------------------|:-------------|
+| station_days                     | 8520         |
+| feature_columns                  | 48           |
+| sector_wind                      | wdir_from925 |
+| days_missing_wind_on_a_lag_day   | 12           |
+| days_complete                    | 8508         |
+| days_with_zero_upwind_fires_lag0 | 5657         |
+| days_Lahore                      | 2130         |
+| days_Islamabad                   | 2130         |
+| days_Peshawar                    | 2130         |
+| days_Karachi                     | 2130         |
+
+### log_merge
+|                                         | value                         |
+|:----------------------------------------|:------------------------------|
+| pm25_station_days                       | 7474                          |
+| met_station_days                        | 8520                          |
+| fire_feature_station_days               | 8520                          |
+| pm25_days_without_weather_dropped       | 1                             |
+| implausible_dips_removed                | 4                             |
+| merged_station_days                     | 7469                          |
+| merged_days_missing_fire_features       | 3                             |
+| smog_season_days                        | 2620                          |
+| smog_season_days_complete_fire_features | 2620                          |
+| columns                                 | 70                            |
+| seasons                                 | 2019,2020,2021,2022,2023,2024 |
+
+## 2. Exploratory analysis
+Figures and tables are in results/eda/ (index: results/eda/EDA.md).
+### Record gaps per station
+| station   |   days_in_period |   days_present |   days_missing |   longest_gap_days | longest_gap_start   | longest_gap_end   |
+|:----------|-----------------:|---------------:|---------------:|-------------------:|:--------------------|:------------------|
+| Islamabad |             2131 |           1981 |            150 |                 44 | 2021-07-13          | 2021-08-25        |
+| Karachi   |             2131 |           1607 |            524 |                333 | 2024-02-09          | 2025-01-06        |
+| Lahore    |             2131 |           1918 |            213 |                 48 | 2021-10-21          | 2021-12-07        |
+| Peshawar  |             2131 |           1963 |            168 |                 23 | 2019-05-01          | 2019-05-23        |
+
+### Target skewness, raw vs log
+| station   |   mean |   median |   std |   skew_raw |   skew_log |
+|:----------|-------:|---------:|------:|-----------:|-----------:|
+| Islamabad |  52.68 |    40.79 | 35.64 |       1.71 |       0.1  |
+| Karachi   |  49.86 |    34.54 | 35.46 |       1.43 |       0.14 |
+| Lahore    | 124.06 |    88.98 | 97.02 |       1.46 |      -0.06 |
+| Peshawar  |  82.21 |    64.46 | 60.48 |       2.43 |      -0.11 |
+
+### Row counts per city
+| station   |   station_days_all_months |   smog_season_rows |   seasons_with_data |   days_over_150 | first_day   | last_day   |
+|:----------|--------------------------:|-------------------:|--------------------:|----------------:|:------------|:-----------|
+| Islamabad |                      1981 |                710 |                   6 |              44 | 2019-05-02  | 2025-02-28 |
+| Karachi   |                      1607 |                555 |                   6 |              22 | 2019-05-22  | 2025-02-28 |
+| Lahore    |                      1918 |                662 |                   6 |             445 | 2019-05-09  | 2025-02-17 |
+| Peshawar  |                      1963 |                693 |                   6 |             195 | 2019-05-24  | 2025-02-28 |
+
+### Smog-season rows per city and season
+|   season |   Islamabad |   Karachi |   Lahore |   Peshawar |
+|---------:|------------:|----------:|---------:|-----------:|
+|     2019 |         123 |       123 |      123 |        123 |
+|     2020 |         123 |       120 |      121 |        123 |
+|     2021 |          97 |        56 |       73 |        123 |
+|     2022 |         121 |       110 |      107 |        118 |
+|     2023 |         123 |       121 |      116 |         98 |
+|     2024 |         123 |        25 |      122 |        108 |
+
+### Station-days in the merged table (all months / smog-season Oct-Jan)
+|                     |   all_days |   smog_days |   pm25_mean |
+|:--------------------|-----------:|------------:|------------:|
+| ('Islamabad', 2019) |        363 |         123 |        49.4 |
+| ('Islamabad', 2020) |        359 |         123 |        48.2 |
+| ('Islamabad', 2021) |        273 |          97 |        51.2 |
+| ('Islamabad', 2022) |        329 |         121 |        51.5 |
+| ('Islamabad', 2023) |        366 |         123 |        58.2 |
+| ('Islamabad', 2024) |        291 |         123 |        58.1 |
+| ('Karachi', 2019)   |        341 |         123 |        48   |
+| ('Karachi', 2020)   |        345 |         120 |        54.3 |
+| ('Karachi', 2021)   |        295 |          56 |        42.9 |
+| ('Karachi', 2022)   |        302 |         110 |        47.1 |
+| ('Karachi', 2023)   |        272 |         121 |        51.9 |
+| ('Karachi', 2024)   |         52 |          25 |        77.9 |
+| ('Lahore', 2019)    |        356 |         123 |       113.7 |
+| ('Lahore', 2020)    |        357 |         121 |       120.9 |
+| ('Lahore', 2021)    |        270 |          73 |       124.6 |
+| ('Lahore', 2022)    |        338 |         107 |       117.6 |
+| ('Lahore', 2023)    |        342 |         116 |       122.8 |
+| ('Lahore', 2024)    |        255 |         122 |       152.7 |
+| ('Peshawar', 2019)  |        343 |         123 |        75.4 |
+| ('Peshawar', 2020)  |        345 |         123 |        79.9 |
+| ('Peshawar', 2021)  |        318 |         123 |        93.2 |
+| ('Peshawar', 2022)  |        349 |         118 |        76.9 |
+| ('Peshawar', 2023)  |        339 |          98 |        90   |
+| ('Peshawar', 2024)  |        269 |         108 |        77.9 |
+
+### Smog-season PM2.5 by station (µg/m³)
+| station   |   count |   mean |   50% |   max |
+|:----------|--------:|-------:|------:|------:|
+| Islamabad |     710 |   81.6 |  74.4 | 252.1 |
+| Karachi   |     555 |   78.6 |  77   | 233.2 |
+| Lahore    |     662 |  213.2 | 204.6 | 621.1 |
+| Peshawar  |     693 |  129.7 | 108.2 | 575   |
+
+### Lahore smog-season fire exposure by season (counts in 150 km ring, lag 0, 45° sector)
+|   season |   days |   pm25 |   upwind |   downwind |
+|---------:|-------:|-------:|---------:|-----------:|
+|     2019 |    123 |    197 |     3302 |      11252 |
+|     2020 |    121 |    205 |     3496 |      17974 |
+|     2021 |     73 |    220 |     1454 |       1306 |
+|     2022 |    107 |    198 |     4983 |      12281 |
+|     2023 |    116 |    227 |     2498 |      10430 |
+|     2024 |    122 |    235 |     2768 |       2658 |
+
+## 3. Model skill, leave-one-season-out
+Pooled over held-out seasons; target log PM2.5; µg/m³ columns after back-transform with Duan's smearing factor. Baselines: station climatology by week of season, and persistence (previous day's value).
+| features      | model       |   rmse_log |   mae_log |   r2_log_mean |   rmse_ugm3 |   mae_ugm3 |   rmse_log_train |   r2_log_train_mean |
+|:--------------|:------------|-----------:|----------:|--------------:|------------:|-----------:|-----------------:|--------------------:|
+| baseline      | climatology |      0.464 |     0.355 |         0.525 |      64.097 |     42.906 |          nan     |             nan     |
+| baseline      | persistence |      0.373 |     0.264 |         0.69  |      49.912 |     31.736 |          nan     |             nan     |
+| weather       | lgbm        |      0.371 |     0.279 |         0.69  |      53.585 |     34.744 |            0.254 |               0.858 |
+| weather       | rf          |      0.366 |     0.272 |         0.698 |      53.168 |     33.755 |            0.194 |               0.917 |
+| weather       | ridge       |      0.432 |     0.327 |         0.578 |      60.989 |     41.137 |            0.412 |               0.629 |
+| weather+fires | lgbm        |      0.37  |     0.277 |         0.692 |      53.168 |     34.27  |            0.243 |               0.873 |
+| weather+fires | rf          |      0.364 |     0.27  |         0.7   |      52.629 |     33.308 |            0.181 |               0.928 |
+| weather+fires | ridge       |      0.426 |     0.321 |         0.589 |      59.437 |     40.108 |            0.402 |               0.646 |
+
+### Training vs held-out error (bias/variance check)
+| features      | model   |   rmse_log_train |   rmse_log_test |   r2_log_train_mean |   r2_log_test_mean |   rmse_gap |
+|:--------------|:--------|-----------------:|----------------:|--------------------:|-------------------:|-----------:|
+| weather       | lgbm    |            0.254 |           0.371 |               0.858 |              0.69  |      0.117 |
+| weather       | rf      |            0.194 |           0.366 |               0.917 |              0.698 |      0.172 |
+| weather       | ridge   |            0.412 |           0.432 |               0.629 |              0.578 |      0.02  |
+| weather+fires | lgbm    |            0.243 |           0.37  |               0.873 |              0.692 |      0.127 |
+| weather+fires | rf      |            0.181 |           0.364 |               0.928 |              0.7   |      0.183 |
+| weather+fires | ridge   |            0.402 |           0.426 |               0.646 |              0.589 |      0.024 |
+
+### Hyperparameters chosen by the inner season-blocked CV (per held-out season)
+|                            | 2019                                  | 2020                                  | 2021                                  | 2022                                  | 2023                                 | 2024                                  |
+|:---------------------------|:--------------------------------------|:--------------------------------------|:--------------------------------------|:--------------------------------------|:-------------------------------------|:--------------------------------------|
+| ('weather', 'lgbm')        | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03     | num_leaves=7, learning_rate=0.03      |
+| ('weather', 'rf')          | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.7 | min_samples_leaf=3, max_features=0.33 |
+| ('weather', 'ridge')       | alpha=123.285                         | alpha=123.285                         | alpha=123.285                         | alpha=123.285                         | alpha=43.2876                        | alpha=43.2876                         |
+| ('weather+fires', 'lgbm')  | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03      | num_leaves=15, learning_rate=0.03     | num_leaves=7, learning_rate=0.03      | num_leaves=7, learning_rate=0.03     | num_leaves=7, learning_rate=0.03      |
+| ('weather+fires', 'rf')    | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.33 | min_samples_leaf=3, max_features=0.7  | min_samples_leaf=3, max_features=0.7  | min_samples_leaf=3, max_features=0.7 | min_samples_leaf=3, max_features=0.33 |
+| ('weather+fires', 'ridge') | alpha=123.285                         | alpha=123.285                         | alpha=123.285                         | alpha=123.285                         | alpha=43.2876                        | alpha=43.2876                         |
+
+### Learning curve, LightGBM weather+fires (mean over held-out seasons)
+|   n_train_seasons |   n_train_days |   rmse_train |   rmse_test |
+|------------------:|---------------:|-------------:|------------:|
+|                 1 |        428.875 |        0.081 |       0.441 |
+|                 2 |        878.125 |        0.109 |       0.399 |
+|                 3 |       1309.58  |        0.141 |       0.386 |
+|                 4 |       1744.62  |        0.163 |       0.375 |
+|                 5 |       2183.33  |        0.183 |       0.372 |
+
+### R² (log scale) per held-out season, LightGBM and baselines
+|   season |   ('baseline', 'climatology') |   ('baseline', 'persistence') |   ('weather', 'lgbm') |   ('weather+fires', 'lgbm') |
+|---------:|------------------------------:|------------------------------:|----------------------:|----------------------------:|
+|     2019 |                         0.535 |                         0.634 |                 0.716 |                       0.715 |
+|     2020 |                         0.403 |                         0.565 |                 0.61  |                       0.628 |
+|     2021 |                         0.604 |                         0.724 |                 0.734 |                       0.739 |
+|     2022 |                         0.575 |                         0.687 |                 0.756 |                       0.747 |
+|     2023 |                         0.482 |                         0.792 |                 0.703 |                       0.7   |
+|     2024 |                         0.553 |                         0.737 |                 0.619 |                       0.619 |
+
+## 4. Fire-attributable share of smog-season PM2.5 (%), 95% weekly block bootstrap CI
+|                     | ('E1 zero-fire counterfactual', 'lgbm')   | ('E1 zero-fire counterfactual', 'ridge')   | ('E2 met normalisation', 'lgbm')   | ('E3 zero-upwind baseline', 'none')   |
+|:--------------------|:------------------------------------------|:-------------------------------------------|:-----------------------------------|:--------------------------------------|
+| ('Islamabad', 2019) | 0.4 [0.1, 0.9]                            | 0.9 [0.2, 2.0]                             | 0.4 [0.1, 0.8]                     | 0.0 [-0.0, 0.0]                       |
+| ('Islamabad', 2020) | 0.9 [0.4, 1.4]                            | 1.1 [0.4, 1.8]                             | 0.9 [0.4, 1.4]                     | 1.0 [-2.2, 3.9]                       |
+| ('Islamabad', 2021) | 1.4 [0.6, 2.5]                            | 2.8 [1.6, 4.3]                             | 1.5 [0.8, 2.5]                     | 1.3 [-4.0, 6.0]                       |
+| ('Islamabad', 2022) | 1.2 [0.4, 2.2]                            | 2.1 [0.6, 3.9]                             | 1.1 [0.5, 2.2]                     | -1.7 [-3.9, 0.7]                      |
+| ('Islamabad', 2023) | 0.9 [0.4, 1.5]                            | 1.6 [0.5, 3.0]                             | 1.1 [0.5, 1.8]                     | -0.1 [-6.0, 4.3]                      |
+| ('Islamabad', 2024) | 1.1 [0.6, 1.8]                            | 1.6 [0.9, 2.6]                             | 1.2 [0.7, 1.7]                     | -2.5 [-5.4, 0.1]                      |
+| ('Karachi', 2019)   | 6.9 [5.5, 8.2]                            | 11.1 [8.7, 13.6]                           | 9.1 [7.4, 10.7]                    | 6.6 [-0.5, 13.8]                      |
+| ('Karachi', 2020)   | 7.2 [6.1, 8.2]                            | 14.6 [11.5, 16.9]                          | 8.0 [6.6, 9.2]                     | 8.7 [-1.1, 15.0]                      |
+| ('Karachi', 2021)   | 4.6 [3.0, 6.2]                            | 10.9 [8.0, 13.3]                           | 4.8 [2.9, 6.4]                     | 12.4 [3.0, 25.3]                      |
+| ('Karachi', 2022)   | 11.2 [8.0, 13.8]                          | 13.7 [9.5, 17.3]                           | 10.8 [7.6, 13.9]                   | 6.0 [-1.2, 12.2]                      |
+| ('Karachi', 2023)   | 8.2 [6.4, 9.8]                            | 14.3 [10.5, 17.1]                          | 8.9 [6.9, 10.5]                    | 12.1 [4.9, 17.0]                      |
+| ('Karachi', 2024)   | 12.9 [10.4, 16.2]                         | 17.3 [12.9, 19.0]                          | 13.3 [9.3, 16.5]                   | 8.5 [-4.5, 14.5]                      |
+| ('Lahore', 2019)    | 11.6 [9.5, 13.7]                          | 16.5 [12.3, 20.3]                          | 11.9 [9.3, 13.6]                   | 3.2 [-19.2, 18.5]                     |
+| ('Lahore', 2020)    | 12.3 [10.1, 14.9]                         | 23.4 [17.5, 29.1]                          | 14.0 [10.8, 17.4]                  | 9.8 [-13.7, 26.0]                     |
+| ('Lahore', 2021)    | 10.5 [6.5, 14.9]                          | 18.5 [12.2, 25.1]                          | 10.3 [6.9, 13.6]                   | nan                                   |
+| ('Lahore', 2022)    | 18.3 [16.2, 20.6]                         | 29.4 [22.9, 35.7]                          | 19.7 [17.1, 22.0]                  | nan                                   |
+| ('Lahore', 2023)    | 19.8 [15.5, 23.4]                         | 12.9 [9.6, 16.4]                           | 18.7 [15.1, 21.7]                  | nan                                   |
+| ('Lahore', 2024)    | 15.6 [13.2, 18.7]                         | 17.3 [13.6, 20.7]                          | 16.5 [14.4, 19.0]                  | -37.6 [-64.1, -11.8]                  |
+| ('Peshawar', 2019)  | 0.6 [0.1, 1.2]                            | 0.9 [0.1, 2.0]                             | 0.5 [0.1, 1.2]                     | 1.1 [-0.0, 2.8]                       |
+| ('Peshawar', 2020)  | 0.3 [0.1, 0.6]                            | 0.7 [0.1, 1.7]                             | 0.5 [0.1, 1.0]                     | 0.0 [-0.0, 0.0]                       |
+| ('Peshawar', 2021)  | 0.3 [-0.0, 1.0]                           | 1.2 [0.0, 2.9]                             | 0.5 [0.0, 1.4]                     | 0.0 [-0.0, 0.0]                       |
+| ('Peshawar', 2022)  | 0.8 [0.0, 1.9]                            | 1.5 [0.1, 3.2]                             | 0.7 [-0.0, 1.8]                    | 0.0 [-0.0, 0.0]                       |
+| ('Peshawar', 2023)  | 1.0 [0.3, 1.8]                            | 1.5 [0.5, 2.9]                             | 1.0 [0.3, 1.8]                     | 1.1 [-0.0, 3.1]                       |
+| ('Peshawar', 2024)  | 0.9 [0.5, 1.5]                            | 1.8 [1.0, 3.1]                             | 1.2 [0.6, 2.0]                     | -0.4 [-2.6, 1.3]                      |
+
+### Season-averaged share by station (mean over seasons)
+| station   |   ('E1 zero-fire counterfactual', 'lgbm') |   ('E1 zero-fire counterfactual', 'ridge') |   ('E2 met normalisation', 'lgbm') |   ('E3 zero-upwind baseline', 'none') |
+|:----------|------------------------------------------:|-------------------------------------------:|-----------------------------------:|--------------------------------------:|
+| Islamabad |                                       1   |                                        1.7 |                                1   |                                  -0.3 |
+| Karachi   |                                       8.5 |                                       13.6 |                                9.2 |                                   9   |
+| Lahore    |                                      14.7 |                                       19.7 |                               15.2 |                                  -8.2 |
+| Peshawar  |                                       0.6 |                                        1.3 |                                0.7 |                                   0.3 |
+
+### Worst 20 days per season: E1 share (%)
+|                     |   lgbm |   ridge |
+|:--------------------|-------:|--------:|
+| ('Islamabad', 2019) |    0.2 |     0.6 |
+| ('Islamabad', 2020) |    0.5 |     0.6 |
+| ('Islamabad', 2021) |    0.8 |     2.3 |
+| ('Islamabad', 2022) |    0   |     0.1 |
+| ('Islamabad', 2023) |    1.4 |     1.3 |
+| ('Islamabad', 2024) |    1.3 |     2   |
+| ('Karachi', 2019)   |    9   |    12.4 |
+| ('Karachi', 2020)   |   10   |    17.3 |
+| ('Karachi', 2021)   |    4.8 |    13.6 |
+| ('Karachi', 2022)   |   13.6 |    16.5 |
+| ('Karachi', 2023)   |    9.9 |    17.4 |
+| ('Karachi', 2024)   |   14   |    17.8 |
+| ('Lahore', 2019)    |   15.1 |    22   |
+| ('Lahore', 2020)    |   14   |    27.4 |
+| ('Lahore', 2021)    |   13.6 |    18.5 |
+| ('Lahore', 2022)    |   18.6 |    23.6 |
+| ('Lahore', 2023)    |   22.2 |    16   |
+| ('Lahore', 2024)    |   16.3 |    16.3 |
+| ('Peshawar', 2019)  |    0.6 |     1.7 |
+| ('Peshawar', 2020)  |    0   |     0.9 |
+| ('Peshawar', 2021)  |    0   |     0   |
+| ('Peshawar', 2022)  |    0   |     0   |
+| ('Peshawar', 2023)  |    1   |     1.3 |
+| ('Peshawar', 2024)  |    1   |     1.4 |
+
+## 5. Validity tests with pre-specified pass/fail criteria (10_validity_tests.py)
+Ridge coefficients are per SD of log(1 + fires) on log PM2.5; intervals from a weekly block bootstrap (300 replicates). Placebo primary rule: downwind not significantly positive and upwind minus downwind above 0; two-sided rule also requires the downwind CI to include 0.
+| test                |   ring_km | lag        | estimate_name                              |   estimate |    ci_lo |    ci_hi | contrast_name                           |   contrast |   contrast_ci_lo |   contrast_ci_hi | verdict   | verdict_two_sided   |
+|:--------------------|----------:|:-----------|:-------------------------------------------|-----------:|---------:|---------:|:----------------------------------------|-----------:|-----------------:|-----------------:|:----------|:--------------------|
+| P placebo           |        50 | 0          | downwind coef                              |     0.0319 |   0.0022 |   0.0608 | upwind - downwind                       |    -0.0303 |          -0.066  |           0.0034 | FAIL      | FAIL                |
+| P placebo           |        50 | 1          | downwind coef                              |     0.025  |  -0.0033 |   0.0496 | upwind - downwind                       |    -0.0343 |          -0.0613 |          -0.0011 | FAIL      | FAIL                |
+| L lag decay         |        50 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |    -0.0067 |  -0.042  |   0.0312 | (lag0+lag1) - (lag2+lag3)               |    -0.0089 |          -0.0532 |           0.0387 | FAIL      | nan                 |
+| P placebo           |       150 | 0          | downwind coef                              |    -0.033  |  -0.0628 |  -0.0015 | upwind - downwind                       |     0.0356 |          -0.0018 |           0.0724 | FAIL      | FAIL                |
+| P placebo           |       150 | 1          | downwind coef                              |    -0.015  |  -0.0435 |   0.0076 | upwind - downwind                       |     0.0008 |          -0.0394 |           0.0514 | FAIL      | FAIL                |
+| L lag decay         |       150 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |    -0.0115 |  -0.0566 |   0.0468 | (lag0+lag1) - (lag2+lag3)               |    -0.0423 |          -0.1006 |           0.0137 | FAIL      | nan                 |
+| P placebo           |       300 | 0          | downwind coef                              |    -0.0312 |  -0.0601 |  -0.0052 | upwind - downwind                       |     0.0589 |           0.0268 |           0.0984 | PASS      | FAIL                |
+| P placebo           |       300 | 1          | downwind coef                              |    -0.0029 |  -0.025  |   0.0177 | upwind - downwind                       |     0.0386 |           0.0077 |           0.0701 | PASS      | PASS                |
+| L lag decay         |       300 | 0+1 vs 2+3 | upwind lag0+lag1 coef                      |     0.064  |   0.0236 |   0.1051 | (lag0+lag1) - (lag2+lag3)               |     0.0459 |          -0.0027 |           0.0893 | FAIL      | nan                 |
+| C control city      |       nan | nan        | Karachi season-mean E1 share (%)           |     8.1387 |   3      |  16.2    | fraction of seasons whose CI includes 0 |     0      |         nan      |         nan      | FAIL      | nan                 |
+| G distance gradient |       nan | nan        | Lahore season-mean E1 share (%)            |    14.8636 | nan      | nan      | max(Islamabad, Peshawar) share (%)      |     0.9675 |         nan      |         nan      | PASS      | nan                 |
+| S skill             |       nan | nan        | largest RMSE(log) change from adding fires |    -0.001  | nan      | nan      | nan                                     |   nan      |         nan      |         nan      | PASS      | nan                 |
+
+### Weather-only residual vs fires by ring and lag (Pearson), Lahore
+|   lag |   ('corr_resid_downwind', 50) |   ('corr_resid_downwind', 150) |   ('corr_resid_downwind', 300) |   ('corr_resid_upwind', 50) |   ('corr_resid_upwind', 150) |   ('corr_resid_upwind', 300) |
+|------:|------------------------------:|-------------------------------:|-------------------------------:|----------------------------:|-----------------------------:|-----------------------------:|
+|     0 |                         0.013 |                         -0.006 |                         -0.022 |                       0.026 |                        0.053 |                        0.082 |
+|     1 |                         0.062 |                          0.025 |                         -0.03  |                       0.028 |                        0.072 |                        0.134 |
+|     2 |                         0.096 |                          0.072 |                          0.051 |                       0.081 |                        0.092 |                        0.105 |
+|     3 |                         0.093 |                          0.082 |                          0.064 |                       0.068 |                        0.094 |                        0.056 |
+
+## 6. Interpretation
+### Ridge standardised coefficients on fire counts: upwind vs downwind placebo, by ring and lag
+|          |   down |     up |
+|:---------|-------:|-------:|
+| (50, 0)  |  0.032 |  0.002 |
+| (50, 1)  |  0.025 | -0.009 |
+| (50, 2)  |  0.012 |  0.009 |
+| (50, 3)  |  0.009 | -0.008 |
+| (150, 0) | -0.033 |  0.003 |
+| (150, 1) | -0.015 | -0.014 |
+| (150, 2) | -0.005 |  0.001 |
+| (150, 3) | -0.007 |  0.031 |
+| (300, 0) | -0.031 |  0.028 |
+| (300, 1) | -0.003 |  0.036 |
+| (300, 2) |  0.032 |  0.005 |
+| (300, 3) |  0.035 |  0.013 |
+
+### LightGBM mean |SHAP| top 15 (log PM2.5 units)
+|                             |   mean_abs_shap |
+|:----------------------------|----------------:|
+| day_of_season               |           0.213 |
+| st_Lahore                   |           0.207 |
+| st_Islamabad                |           0.117 |
+| ws10                        |           0.096 |
+| blh_min                     |           0.086 |
+| blh_mean                    |           0.074 |
+| rh                          |           0.055 |
+| t2m                         |           0.035 |
+| st_Peshawar                 |           0.034 |
+| ws925                       |           0.029 |
+| log_fire_up_r300_l1_w45_frp |           0.027 |
+| rain_mm                     |           0.025 |
+| wdir_sin                    |           0.02  |
+| log_fire_up_r300_l1_w45_n   |           0.015 |
+| wdir_cos                    |           0.01  |
+
+## 7. Diagnostics (09_diagnostics.py)
+### Maximum-likelihood fits to daily PM2.5: AIC by distribution (lower is better)
+| subset       |   gamma |   lognormal |   normal |
+|:-------------|--------:|------------:|---------:|
+| Islamabad    |    7118 |        7122 |     7268 |
+| Karachi      |    5618 |        5729 |     5630 |
+| Lahore       |    7927 |        7959 |     8011 |
+| Peshawar     |    7658 |        7615 |     7932 |
+| all stations |   29680 |       29628 |    30911 |
+
+### Normality of ridge held-out residuals
+| residuals         |    n |   mean |     std |   skewness |   excess_kurtosis |   shapiro_W |   shapiro_p |   jarque_bera_p |
+|:------------------|-----:|-------:|--------:|-----------:|------------------:|------------:|------------:|----------------:|
+| log scale         | 2620 | 0.0017 |  0.4264 |    -0.4695 |            4.7826 |      0.9667 |           0 |               0 |
+| raw scale (µg/m³) | 2620 | 0.8346 | 59.4312 |     1.5718 |            6.8035 |      0.8927 |           0 |               0 |
+
+### Mutual information with log PM2.5 and with the weather-only residual (bits), top 12
+| feature                     |   mi_bits_with_log_pm25 |   mi_bits_with_weather_only_residual |   abs_pearson |   abs_spearman |
+|:----------------------------|------------------------:|-------------------------------------:|--------------:|---------------:|
+| blh_min                     |                  0.2685 |                               0      |        0.4155 |         0.4254 |
+| st_Lahore                   |                  0.2504 |                               0.013  |        0.5254 |         0.5328 |
+| day_of_season               |                  0.2294 |                               0.0452 |        0.3532 |         0.3382 |
+| t2m                         |                  0.2146 |                               0.0237 |        0.3999 |         0.3811 |
+| rh                          |                  0.2004 |                               0.0029 |        0.133  |         0.14   |
+| blh_mean                    |                  0.1755 |                               0.0121 |        0.4357 |         0.4307 |
+| ws10                        |                  0.1574 |                               0      |        0.3694 |         0.3725 |
+| log_fire_up_r150_l1_w45_n   |                  0.1516 |                               0.0107 |        0.3672 |         0.3822 |
+| log_fire_up_r150_l3_w45_n   |                  0.1486 |                               0      |        0.3714 |         0.3733 |
+| log_fire_up_r150_l3_w45_frp |                  0.1287 |                               0.0072 |        0.3709 |         0.3701 |
+| log_fire_up_r150_l0_w45_frp |                  0.1274 |                               0.0221 |        0.3567 |         0.3613 |
+| log_fire_up_r150_l1_w45_frp |                  0.1237 |                               0.0193 |        0.372  |         0.3798 |
+
+### Ten worst-predicted days (LightGBM weather+fires, held out)
+| station   | date       |    obs |   pred_ugm3 |   resid_ugm3 |   resid_log |   blh_min |   ws10 |    rh |   rain_mm |   fire_up_r300_l1_w45_n |   fire_up_r150_l0_w45_n |
+|:----------|:-----------|-------:|------------:|-------------:|------------:|----------:|-------:|------:|----------:|------------------------:|------------------------:|
+| Peshawar  | 2023-01-07 | 574.96 |      124.85 |       450.11 |        1.56 |     22.79 |   1.84 | 66.76 |      0    |                       0 |                       0 |
+| Lahore    | 2024-11-14 | 621.12 |      206.68 |       414.44 |        1.13 |     14.97 |   1.29 | 88.34 |      0.15 |                     130 |                       0 |
+| Lahore    | 2024-11-06 | 565.63 |      172.14 |       393.49 |        1.22 |     14.3  |   1.33 | 75.12 |      0    |                       0 |                       0 |
+| Peshawar  | 2024-01-08 | 504.71 |      158.16 |       346.55 |        1.19 |     15.91 |   1.42 | 59.01 |      0.02 |                       0 |                       0 |
+| Lahore    | 2024-11-11 | 466.58 |      140.73 |       325.85 |        1.23 |     39.76 |   1.81 | 88.82 |      3.83 |                      28 |                       8 |
+| Lahore    | 2024-11-08 | 516.75 |      193.69 |       323.06 |        1.01 |     42.49 |   1.54 | 79.06 |      0    |                     310 |                      96 |
+| Peshawar  | 2024-01-09 | 455.46 |      137.39 |       318.07 |        1.23 |     18.78 |   1.49 | 49.98 |      0    |                       0 |                       0 |
+| Lahore    | 2024-11-07 | 513.88 |      219.62 |       294.25 |        0.88 |     12.87 |   1.25 | 76.02 |      0    |                       0 |                     173 |
+| Peshawar  | 2020-01-01 | 397.13 |      116.22 |       280.91 |        1.26 |     28.19 |   1.82 | 60.44 |      0.15 |                       0 |                       0 |
+| Peshawar  | 2024-01-26 | 398.83 |      123.67 |       275.17 |        1.2  |     12.3  |   1.13 | 58.66 |      0.3  |                       0 |                       0 |
+
+### Mean held-out residual by quintile of upwind fires (300 km ring, lag 1), Lahore
+| quintile   |   n |   var_mean |   mean_resid_log |   rmse_log |   obs_mean |
+|:-----------|----:|-----------:|-----------------:|-----------:|-----------:|
+| Q1         | 133 |      0     |            0.006 |      0.374 |    176.465 |
+| Q2         | 132 |      0.689 |            0.024 |      0.356 |    219.6   |
+| Q3         | 132 |      3.773 |           -0.004 |      0.313 |    208.234 |
+| Q4         | 132 |     11.379 |           -0.03  |      0.279 |    228.717 |
+| Q5         | 133 |    102.301 |            0.027 |      0.41  |    233.207 |
+
+[NbConvertApp] Writing 3098352 bytes to colab_pipeline.ipynb

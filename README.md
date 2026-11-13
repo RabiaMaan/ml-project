@@ -45,10 +45,13 @@ python src/10_validity_tests.py    # pre-specified pass/fail criteria for placeb
 python src/11_figures.py           # report figures: shares with CIs, placebo forest plot, obs vs pred, wind vs fires
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 ```
-`notebooks/colab_pipeline.ipynb` is self-contained for Google Colab: it carries config.yaml and every script as
-cells, fetches the interim and processed tables from this repository (a GitHub token is requested because the
-repository is private), runs the modelling stage and shows the results. Set QUICK = True in the first cell for a
-five-minute approximate run. Rebuild it after code changes with `python src/make_colab_notebook.py`.
+`notebooks/colab_pipeline.ipynb` runs anywhere and carries config.yaml and every script as cells. Opened from
+this folder inside a clone it uses the repository's own files and data and writes results back into it; on Google
+Colab or any other location it recreates the project in ml-project/ and fetches the tables (a GitHub token is
+requested because the repository is private). Set QUICK = True in the first cell for a five-minute approximate run.
+The committed copy holds the outputs of a full run on the authors' machine. Rebuild it after code changes with
+`python src/make_colab_notebook.py`, then execute it in place with
+`jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 notebooks/colab_pipeline.ipynb`.
 ```
 python src/make_manifest.py        # SHA-256 of every raw file -> MANIFEST.csv
 ```

@@ -1,5 +1,5 @@
 """Build notebooks/colab_pipeline.ipynb: a self-contained notebook that carries config.yaml and every
-script in src/ as %%writefile cells, fetches the interim and processed tables from the GitHub repository,
+script in src/ as embedded files, fetches the interim and processed tables from the GitHub repository,
 runs the modelling stage, and displays the results. Rebuild it after any change to src/ or config.yaml:
 
     python src/make_colab_notebook.py            # QUICK = False in the notebook (full tuning, 300 bootstraps)
@@ -21,27 +21,53 @@ quick = "--quick" in sys.argv
 out_path = Path(sys.argv[sys.argv.index("--quick") + 1]) if quick else Path("notebooks/colab_pipeline.ipynb")
 
 cells = []
-cells.append(f'''# Smoke or Stagnation: self-contained pipeline notebook (CS 871). Runs on Google Colab or locally.
-# Everything needed is in this notebook: config.yaml, every script in src/, the data fetch, the model runs
-# and the result tables. The raw-data stage (3 GB of downloads and a Copernicus key) is optional; by default
-# the interim and processed tables are fetched from the project repository.
+cells.append(f'''# Smoke or Stagnation: self-contained pipeline notebook (CS 871).
+# Runs anywhere. On Google Colab it recreates the project under /content/ml-project. On any computer, opened from the
+# notebooks/ folder of a clone of the repository, it uses the repository's own files and data and writes results back
+# into it; opened anywhere else it recreates the project in ./ml-project. Everything needed is in the cells: config.yaml,
+# every script in src/, the data fetch, the model runs and the result tables. The raw-data stage (3 GB of downloads
+# and a Copernicus key) is optional; by default the interim and processed tables are reused or fetched.
 QUICK = {quick}            # True: default hyperparameters and 50 bootstraps, about 5 min. False: full run, 30-60 min on Colab.
 RUN_FROM_RAW = False       # True: download raw AirNow, FIRMS, WorldCover and ERA5 and rebuild the tables (slow, needs ~/.cdsapirc).
 REPO_RAW = "{REPO_RAW}"
 import os, sys, subprocess
 from pathlib import Path
-ROOT = Path("/content/ml-project") if Path("/content").exists() else Path.cwd() / "ml-project"
+here = Path.cwd()
+if Path("/content").exists():
+    ROOT, IN_CLONE = Path("/content/ml-project"), False
+elif (here.parent / "config.yaml").exists() and (here.parent / "src").is_dir():
+    ROOT, IN_CLONE = here.parent, True          # opened from notebooks/ inside a clone
+elif (here / "config.yaml").exists() and (here / "src").is_dir():
+    ROOT, IN_CLONE = here, True                 # opened from the repository root
+else:
+    ROOT, IN_CLONE = here / "ml-project", False
 for d in ("src", "data/raw", "data/interim", "data/processed", "results", "notebooks"):
     (ROOT / d).mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT); os.environ["QUICK"] = "1" if QUICK else "0"
-print("working in", ROOT)''')
+
+
+def write(rel, text):
+    """Write an embedded file; inside a clone an existing file is kept so local edits are never overwritten."""
+    p = ROOT / rel
+    if IN_CLONE and p.exists():
+        return
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding="utf-8"); print("wrote", rel)
+
+
+print("working in", ROOT, "| inside a clone:", IN_CLONE)''')
 cells.append('''subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pandas>=2.2", "pyarrow", "numpy", "scipy", "xarray", "netcdf4",
                 "cdsapi>=0.7", "ecmwf-datastores-client", "rasterio", "pyyaml", "requests", "matplotlib", "scikit-learn",
                 "lightgbm", "shap", "tabulate"], check=True)
 print("packages ready")''')
-cells.append("%%writefile config.yaml\n" + Path("config.yaml").read_text(encoding="utf-8"))
+def embed(rel):
+    text = Path(rel).read_text(encoding="utf-8")
+    assert "'''" not in text, f"{rel} contains a triple single quote and cannot be embedded"
+    return f"write({rel!r}, r'''{text}''')"
+
+
+cells.append(embed("config.yaml"))
 for name in SCRIPTS:
-    cells.append(f"%%writefile src/{name}.py\n" + Path(f"src/{name}.py").read_text(encoding="utf-8"))
+    cells.append(embed(f"src/{name}.py"))
 cells.append('''# Data. Default: fetch the interim and processed tables produced by scripts 01-05 from the repository.
 # The repository is private: an anonymous fetch returns 404, so the cell asks for a GitHub personal access
 # token (read access to the repo is enough). Alternatives: set ML_PROJECT_SOURCE to a local copy of the
