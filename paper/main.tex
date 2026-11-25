@@ -1,0 +1,517 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figs/}}
+
+\newcommand{\PM}{PM$_{2.5}$}
+\newcommand{\ugm}{$\mu$g/m$^3$}
+\newcommand{\pass}{\textsc{pass}}
+\newcommand{\fail}{\textsc{fail}}
+
+\begin{document}
+
+\title{Smoke or Stagnation? Falsifiable Attribution of Punjab's Smog-Season \PM{} to Crop-Residue Fires with Interpretable Machine Learning}
+
+\author{\IEEEauthorblockN{Rabia Luqman, Maryam Fatima, and Saida Ahmadi}
+\IEEEauthorblockA{School of Electrical Engineering and Computer Science (SEECS)\\
+National University of Sciences and Technology (NUST), Islamabad, Pakistan\\
+CS 871 Machine Learning, Fall 2026}}
+
+\maketitle
+
+\begin{abstract}
+Each winter Lahore records daily \PM{} above 200~\ugm{}, and the public debate blames either
+smoke from rice-stubble fires or local emissions trapped under a shallow boundary layer. We
+estimate the fire-attributable share of day-to-day smog-season \PM{} at four Pakistani cities
+from 2,620 station-days of reference-grade measurements over six winters, 932,477 satellite
+cropland-fire detections split by wind sector, distance and lag, and ERA5 weather. Ridge
+regression, random forest and LightGBM are scored on whole winters held out of training, and
+the attribution is subjected to five validity tests whose pass criteria were fixed before the
+results were seen. Weather and calendar explain 70\% of the held-out variance in log \PM{};
+adding fires changes it by less than 0.01. The models nevertheless attribute 15--20\% of
+Lahore's seasonal \PM{} to fires and about 1\% in Islamabad and Peshawar. Only two of the five
+tests pass: a downwind placebo supports transport from fires 150--300~km away, but the control
+city fails and the attributed share barely responds to a tenfold drop in fire counts. We
+conclude that weather trapping dominates day-to-day variability and that 15--20\% is an upper
+bound on, not a measurement of, the fire contribution.
+\end{abstract}
+
+\begin{IEEEkeywords}
+air quality, PM2.5, crop-residue burning, source attribution, placebo test, LightGBM, SHAP,
+blocked cross-validation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Lahore's daily mean \PM{} averaged 213~\ugm{} over the last six smog seasons (October to
+January), fourteen times the 15~\ugm{} 24-hour guideline of the World Health Organization.
+Two explanations compete. One holds that smoke from rice-residue fires in Indian and Pakistani
+Punjab is carried into the city. The other holds that the city's own traffic, industry and
+brick kilns are sufficient, and that winter merely traps them under a shallow, calm boundary
+layer. The answer decides whether policy should target farmers or urban sources, yet published
+figures for the fire contribution to Lahore's smog range from 3.9\%~\cite{dawn2024} to
+33\%~\cite{dawn2025}, and neither figure is fitted to measured concentrations.
+
+The question is hard for a statistical reason. Fires, low boundary layers, weak winds and the
+calendar all peak together in November. A flexible model given fire counts can therefore
+reproduce the seasonal cycle through them whether or not any smoke reaches the monitor, and a
+counterfactual computed from such a model would report a fire share that is really a season
+share. A good cross-validated score does not rule this out.
+
+This paper treats attribution as a claim that must survive attempts to break it. Our
+contributions are:
+\begin{itemize}
+\item the first fit of measured \PM{} to wind-resolved fire exposure and weather for Pakistani
+cities, scored on winters never seen in training;
+\item an attribution design in which every fire feature has a physically impossible twin (the
+same fires in the downwind sector), a control city and a distance gradient, with pass criteria
+fixed in code before the results were inspected;
+\item evidence that predictive skill and attributed share dissociate: fires add no held-out
+skill yet receive 15--20\% of Lahore's \PM{}, and we show which part of that number the
+tests support and which they do not;
+\item an error analysis that traces the largest failures to a specific episode and to a
+weakness of the exposure variable.
+\end{itemize}
+
+\section{Related Work}
+Liu \emph{et al.}~\cite{liu2018} regressed PM$_{10}$ anomalies in Delhi on airport weather
+and MODIS fire radiative power inside a trajectory-defined airshed, obtaining an in-sample
+adjusted $R^2$ of 0.39. The study has one fire variable, no held-out test and no placebo.
+Singh and Srivastava~\cite{singh2025} predicted Delhi \PM{} in the burning months with neural
+networks, support vector machines and random forests ($R^2=0.84$ for the forest), but used
+same-day co-pollutants as inputs, a 70/30 split that is not blocked in time, and no fire
+variable, so the model cannot attribute. Mangaraj \emph{et al.}~\cite{mangaraj2025} combined
+low-cost sensors with chemical-transport runs and found that fire counts in Indian Punjab
+fell by half or more while Delhi's \PM{} hardly moved, a ``weak coupling'' for which they
+give a model-based share of about 14\%. On the Pakistani side, two recent
+studies~\cite{mehmood2026,bakker2026} reach opposite conclusions and neither fits measured
+\PM{} with weather controls.
+
+The individual tools we use are established: meteorological normalisation with tree
+ensembles~\cite{grange2019}, downwind fires as a placebo in health
+economics~\cite{rangel2019}, and blocked cross-validation for autocorrelated
+data~\cite{roberts2017}. What is missing on either side of the border is their combination:
+reference-grade daily \PM{} at several cities, fires split by wind, distance and lag,
+held-out winters, a share with an interval, and checks that are able to fail.
+
+\section{Data}
+Table~\ref{tab:data} lists the three sources and the rows removed at each cleaning step. The
+target is the daily mean of hourly \PM{} from the US embassy and consulate monitors in
+Lahore, Islamabad, Peshawar and Karachi, May 2019 to February 2025, with all timestamps in
+Pakistan Standard Time. A day needs at least 18 valid hours. Fire exposure comes from the
+375~m VIIRS active-fire product~\cite{schroeder2014}, kept only where the pixel is cropland
+in ESA WorldCover~\cite{zanaga2022}. Weather is the ERA5 reanalysis~\cite{hersbach2020} at
+the grid point nearest each monitor.
+
+\begin{table}[t]
+\caption{Data sources and cleaning}
+\label{tab:data}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.25cm}p{3.1cm}p{3.5cm}@{}}
+\toprule
+Layer & Source & Rows \\
+\midrule
+\PM{} target & AirNow hourly archive, four US diplomatic monitors & 190,878 hourly rows; 2,543
+invalid and 196 negative removed; 7,474 station-days with $\ge$18~h \\
+Fires & NASA FIRMS, VIIRS S-NPP & 4.59~M detections; low-confidence, non-cropland and
+persistent cells removed; 932,477 kept \\
+Weather & ERA5 single levels; 925 and 850~hPa winds & 2,130 days per station, no gaps or
+range violations \\
+Merged & one row per station-day & 7,469 station-days; 2,620 in the smog season \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The smog season contributes 662 station-days in Lahore, 710 in Islamabad, 693 in Peshawar
+and 555 in Karachi. Two outages matter: Lahore was offline from 21 October to 7 December
+2021, and Karachi for most of 2024, leaving 25 days in its last season. The target is
+strongly right-skewed (skewness 1.4 to 2.4) and close to symmetric after a log transform
+($-0.1$ to $0.1$); maximum-likelihood fits prefer a lognormal to a normal distribution
+(pooled AIC 29,628 against 30,911), so all models are fitted to $\log$~\PM{}.
+
+\section{Method}
+\subsection{Features}
+Each station-day has nine weather inputs: mean and minimum boundary-layer height (BLH), 2~m
+temperature, relative humidity, rainfall, 10~m wind speed, 925~hPa wind speed, and the sine
+and cosine of the 925~hPa wind direction. Calendar inputs are the day of season, the weekday
+and a station indicator.
+
+Fire exposure is built to mirror the transport path. For each station and day, detections
+are counted in three rings (0--50, 50--150 and 150--300~km) at lags of 0 to 3 days, inside a
+sector of $\pm45^\circ$ around the direction the 925~hPa wind comes from on that day; this
+level is used because smoke travels above the surface layer. Counts and summed fire
+radiative power give 24 \emph{upwind} features. The same counts in the opposite sector give
+12 \emph{downwind} features. Smoke from these fires is being carried away from the monitor,
+so any positive effect they show is confounding by construction. All fire features enter as
+$\log(1+x)$.
+
+\subsection{Models and Validation}
+Ridge regression~\cite{hoerl1970} on standardised inputs is the transparent model: it yields
+one coefficient per fire feature, which the placebo test needs, and its penalty handles the
+strongly collinear fire columns. Random forest~\cite{breiman2001} and
+LightGBM~\cite{ke2017} capture interactions such as fires mattering more under a shallow
+boundary layer; LightGBM is interpreted with SHAP values~\cite{lundberg2017}. Two baselines
+anchor the scores: station climatology by week of season, and persistence (the previous
+day's value).
+
+Neighbouring days are autocorrelated, so a random split would leak. Validation is
+leave-one-season-out over the six winters 2019/20 to 2024/25. Hyperparameters are chosen
+inside each fold by a second leave-one-season-out loop over the five training winters, so
+model selection never sees the held-out winter. Each model is fitted with weather and
+calendar only and again with the upwind fire features added. Predictions are returned to
+\ugm{} with Duan's smearing estimator~\cite{duan1983}. The models are deliberately not
+autoregressive: a lagged \PM{} term would absorb exactly the multi-day smoke signal we want
+to measure.
+
+\subsection{Attribution Estimators}
+Let $f(w_t,c_t,x_t)$ be the predicted $\log$~\PM{} on day $t$ of a held-out season from
+weather $w_t$, calendar $c_t$ and upwind fires $x_t$. The zero-fire counterfactual (E1) is
+\begin{equation}
+S_{\mathrm{E1}} = 1-\frac{\sum_t \exp f(w_t,c_t,0)}{\sum_t \exp f(w_t,c_t,x_t)},
+\label{eq:e1}
+\end{equation}
+the fraction of predicted seasonal \PM{} that disappears when upwind fires are set to zero.
+Meteorological normalisation (E2), after Grange and Carslaw~\cite{grange2019}, evaluates the
+same ratio after replacing $w_t$ by 40 draws from the station's own weather history, which
+removes the influence of an unusually stagnant or windy winter. A model-free estimator (E3)
+compares mean \PM{} on days with no upwind fires against all days within terciles of minimum
+BLH. Intervals are 95\% percentile intervals from a block bootstrap~\cite{kunsch1989} of
+station-weeks with 300 replicates.
+
+\subsection{Pre-specified Validity Tests}
+\label{sec:tests}
+Five tests were written into the analysis code with their pass criteria before the final
+results were produced. A pass requires the bootstrap interval, not only the point estimate,
+to satisfy the rule.
+\begin{itemize}
+\item \emph{Placebo (P)}, per ring at lags 0 and 1: the downwind ridge coefficient is not
+significantly positive, and the interval of upwind minus downwind lies above zero.
+\item \emph{Lag decay (L)}, per ring: the upwind coefficients at lags 0 and 1 exceed those
+at lags 2 and 3.
+\item \emph{Control city (C)}: Karachi, 1,000~km from the Punjab rice belt, has a share below
+5\% and at least half of its seasonal intervals include zero.
+\item \emph{Distance gradient (G)}: Lahore's share exceeds those of Islamabad and Peshawar.
+\item \emph{Skill (S)}: adding fires does not worsen pooled held-out RMSE by more than 0.005.
+\end{itemize}
+
+\section{Results}
+\subsection{Predictive Skill on Unseen Winters}
+Table~\ref{tab:skill} gives the scores. Weather, calendar and the station indicator explain
+70\% of the variance in $\log$~\PM{} on winters the tree models never saw. Adding 24 fire
+features moves $R^2$ by 0.002 for the tree models and 0.011 for ridge. Persistence matches
+the tree models; this is expected of a non-autoregressive model and sets the bar that an
+operational forecast, which this is not, would have to clear. LightGBM beats persistence in
+the first four held-out winters and loses in the last two (0.70 against 0.79 and 0.62 against
+0.74).
+
+Part of the pooled score reflects differences between cities. Within one city, the LightGBM
+$R^2$ is 0.63 in Islamabad, 0.55 in Lahore, 0.53 in Karachi and 0.41 in Peshawar. The random
+forest is variance-dominated (training RMSE 0.18 against 0.36 held out) and ridge is
+bias-dominated (0.40 against 0.43). A learning curve for LightGBM (default hyperparameters, held-out RMSE) falls from 0.44 with one
+training winter to 0.375 with four and 0.372 with five, so further winters of the same
+inputs would add little.
+
+\begin{table}[t]
+\caption{Leave-one-season-out skill on $\log$~\PM{} (mean over six held-out winters)}
+\label{tab:skill}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & & \multicolumn{2}{c}{RMSE} & Train \\
+\cmidrule(lr){4-5}
+Model & Inputs & $R^2$ & log & \ugm{} & RMSE \\
+\midrule
+Climatology & weekly mean & 0.525 & 0.464 & 64.1 & -- \\
+Persistence & previous day & 0.690 & 0.373 & 49.9 & -- \\
+\midrule
+Ridge & weather & 0.578 & 0.432 & 61.0 & 0.412 \\
+Ridge & + fires & 0.589 & 0.426 & 59.4 & 0.402 \\
+Random forest & weather & 0.698 & 0.366 & 53.2 & 0.194 \\
+Random forest & + fires & 0.700 & 0.364 & 52.6 & 0.181 \\
+LightGBM & weather & 0.690 & 0.371 & 53.6 & 0.254 \\
+LightGBM & + fires & 0.692 & 0.370 & 53.2 & 0.243 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fire-Attributable Share}
+Table~\ref{tab:share} and Fig.~\ref{fig:shares} give the shares. Averaged over winters,
+LightGBM attributes 14.7\% of Lahore's smog-season \PM{} to upwind fires and ridge 19.7\%.
+Seasonal values run from 10.5\% to 19.8\% for LightGBM with intervals of about $\pm2$ to
+$\pm4$ points, and from 12.9\% to 29.4\% for ridge. Restricted to October and November the
+shares are 17.8\% and 27.6\%. E1 and E2 agree within about one point everywhere, so
+year-to-year differences in weather are not what drives the estimate. Islamabad and Peshawar
+receive about 1\%. The model-free E3 is uninformative in Lahore: fire-free days are too rare
+in the burning weeks, three seasons cannot be computed and the remaining intervals span
+$-64$ to $+26$ points.
+
+\begin{table}[t]
+\caption{Fire-attributable share of smog-season \PM{} (\%), mean over six winters; ranges are
+the lowest and highest winter. Karachi is the control city}
+\label{tab:share}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{E1 LightGBM} & \multicolumn{2}{c}{E1 ridge} & E2 LGBM \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+City & mean & range & mean & range & mean \\
+\midrule
+Lahore & 14.7 & 10.5--19.8 & 19.7 & 12.9--29.4 & 15.2 \\
+Islamabad & 1.0 & 0.4--1.4 & 1.7 & 0.9--2.8 & 1.0 \\
+Peshawar & 0.6 & 0.3--1.0 & 1.3 & 0.7--1.8 & 0.7 \\
+Karachi & 8.5 & 4.6--12.9 & 13.6 & 10.9--17.3 & 9.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_shares.pdf}
+\caption{Fire-attributable share of smog-season \PM{} per city and winter with 95\%
+block-bootstrap intervals. The zero-fire counterfactual (E1) and meteorological normalisation
+(E2) agree; ridge gives higher and less stable shares than LightGBM. Karachi, intended as the
+fire-free control, is not near zero.}
+\label{fig:shares}
+\end{figure*}
+
+\subsection{Validity Tests}
+Table~\ref{tab:tests} reports the pre-specified tests and Fig.~\ref{fig:placebo} the ridge
+coefficients behind them. Two of five pass.
+
+\begin{table}[t]
+\caption{Pre-specified validity tests. Coefficients are ridge effects on $\log$~\PM{} per
+standard deviation of $\log(1+\text{fires})$, with 95\% intervals}
+\label{tab:tests}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.55cm}p{4.85cm}l@{}}
+\toprule
+Test & Result & Verdict \\
+\midrule
+P, 150--300 km & up $-$ down: $+0.059$ $[0.027, 0.098]$ at lag 0, $+0.039$ $[0.008, 0.070]$
+at lag 1 & \pass \\
+P, 50--150 km & $+0.036$ $[-0.002, 0.072]$ at lag 0, $+0.001$ at lag 1 & \fail \\
+P, 0--50 km & downwind $+0.032$ $[0.002, 0.061]$; contrast negative & \fail \\
+L, 150--300 km & $+0.046$ $[-0.003, 0.089]$ & \fail \\
+L, other rings & $-0.042$ and $-0.009$, intervals include zero & \fail \\
+C, Karachi & share 8.1\%; no seasonal interval includes zero & \fail \\
+G, gradient & Lahore 14.9\% against 1.0\% & \pass \\
+S, skill & RMSE change $-0.001$ & \pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_placebo.pdf}
+\caption{Ridge coefficients of upwind fire counts and their downwind placebo by ring and lag,
+with 95\% block-bootstrap intervals. Upwind exceeds downwind only in the 150--300~km ring at
+lags 0 and 1.}
+\label{fig:placebo}
+\end{figure}
+
+\emph{Where the signal is credible.} In the 150--300~km ring, upwind fires on the same and
+the previous day raise \PM{} ($+0.028$ and $+0.036$) while downwind fires do not, and the
+contrast interval excludes zero at both lags. This is the ring that contains the rice belt,
+and at the mean 925~hPa wind speed over Lahore (3.4~m/s, about 290~km per day) smoke from it
+arrives within a day. The distance gradient also holds: the attributed share falls from 15\% in Lahore to
+1\% in Islamabad and Peshawar, which see upwind fires on 12\% and 8\% of days.
+
+\emph{Where it is not.} In the 0--50~km ring the pattern is reversed: downwind fires carry a
+positive coefficient and upwind fires none, which no transport mechanism produces and which
+points to fires near the city acting as a marker of the season. Lag decay fails narrowly at
+150--300~km and clearly elsewhere. Outside the pre-specified lags, the 150--300~km downwind
+coefficients at lags 2 and 3 are significantly positive ($+0.032$ and $+0.035$), as large as
+the upwind effect that passed. Recirculation after a wind shift could produce this, but so
+could residual seasonal confounding, and we cannot separate the two.
+
+\emph{The control city.} Karachi receives 8.5\% (LightGBM) to 13.6\% (ridge). The design
+assumed it was free of fires, and it is not: its rings contain 180 to 910 upwind detections
+per season, on 59\% of days, mostly in December and January. The test therefore cannot
+distinguish a real contribution from agricultural burning in Sindh from an artefact of
+fitting one pooled model, in which fire responses learned mainly from Lahore are applied to
+Karachi. Either way the pre-specified criterion is not met.
+
+\emph{A dose--response check.} After seeing these results we compared months. Median upwind
+detections around Lahore fall from 62 per day in November to 12 in December and 3 in
+January, yet the LightGBM share falls only from 17.8\% in October--November to 13.4\% in
+December--January. A share that barely responds to a tenfold fall in exposure behaves like
+an indicator that any fire was detected rather than like a dose. Because 98\% of Lahore's
+smog-season days have at least one upwind detection at some ring and lag, setting fires to
+zero in~(\ref{eq:e1}) moves the model to a region it almost never observed in Lahore.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_wind.pdf}
+\caption{Lahore: where the 925~hPa wind comes from (left) against where the cropland fires
+within 300~km lie (right). The wind is from the fire quadrant on 13\% of smog-season days.}
+\label{fig:wind}
+\end{figure}
+
+Fig.~\ref{fig:wind} gives the physical reason the coupling is weak. The transport wind over
+Lahore in the smog season comes mostly from the north-west, while 71\% of the fires
+within 300~km lie in the south-east quadrant. On only 13\% of days does the wind blow from the fire
+quadrant.
+
+\subsection{What the Models Use}
+Mean absolute SHAP values for LightGBM rank day of season (0.21 log units) and the Lahore
+indicator (0.21) first, followed by the Islamabad indicator, 10~m wind speed (0.10) and
+minimum and mean BLH (0.09 and 0.07). The first fire feature, radiative power in the
+150--300~km ring at lag 1, is eleventh at 0.03. Mutual information agrees. The most
+informative fire feature carries 0.15 bits about $\log$~\PM{}, comparable to wind speed, but
+no fire feature carries more than 0.03 bits about the residual of the weather-only model.
+Nearly everything fire counts know about \PM{} is already contained in the weather and the
+calendar.
+
+\subsection{Error Analysis}
+\emph{Extremes are compressed.} On Lahore days observed below 150~\ugm{} the LightGBM
+prediction is 31~\ugm{} too high on average; on the 130 days above 300~\ugm{} it is
+91~\ugm{} too low (RMSE 129~\ugm{}). Held-out residuals on the log scale are heavy-tailed
+(excess kurtosis 4.8), and the tail consists of a few episodes.
+
+\emph{November 2024.} Five of the ten worst-predicted days are in Lahore between 6 and 14
+November 2024 (Fig.~\ref{fig:series}). Over 1--20 November the observed mean was 371~\ugm{}
+against a predicted 204, in a winter predicted well otherwise. Fires do not rescue the
+prediction: detections in the study region that November were 22,488 against a 2019--2023
+mean of 50,740. Either burning truly declined while \PM{} reached its record, or a growing
+part of it escapes the early-afternoon satellite overpass. In the second case the exposure
+variable under-reads exactly when it matters most, and the shares are biased by an unknown
+amount.
+
+\emph{Errors are not organised by fire exposure.} Across quintiles of upwind fires in the
+150--300~km ring, the mean held-out residual in Lahore stays within $\pm0.03$ log units with
+no trend. By station and month, RMSE is largest for Karachi in October (0.62), Peshawar in
+January (0.49) and Lahore in November (0.46), against 0.24 to 0.41 elsewhere. The Peshawar
+errors are January episodes above 400~\ugm{} with no upwind fires at all, minimum BLH of 12
+to 23~m and winds under 2~m/s: stagnation events more extreme than the daily-mean weather
+inputs convey.
+
+\emph{A monitor fault found by the residuals.} The worst-day table exposed four Lahore days
+in November 2022 at 10 to 18~\ugm{}, directly after a day at 133 with no rain and directly
+before the monitor went offline. All had passed the archive's quality flags. A rule for
+abrupt rain-free collapses was added to the pipeline and removes exactly those days.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_timeseries.pdf}
+\caption{Lahore daily \PM{} in two winters, each predicted by LightGBM models that never saw
+that winter. The weather-only and weather-plus-fires predictions nearly coincide. The
+2022/23 winter is typical; the November 2024 episode is missed by both. Gaps are monitor
+outages.}
+\label{fig:series}
+\end{figure*}
+
+\section{Discussion and Limitations}
+\emph{What the evidence supports.} Day-to-day smog variability in Pakistani Punjab is
+governed by trapping: boundary-layer height, wind speed and time of season reproduce 70\% of
+it on unseen winters without any fire information. There is a real but small transport
+signal from fires 150--300~km upwind at lags of zero to one day, which survives a placebo.
+Cities away from the burning belt show essentially none.
+
+\emph{What it does not support.} The headline share of 15--20\% for Lahore is not a
+measurement. It rests on a partial effect in a model where fires add no predictive skill, it
+is nearly insensitive to the amount of burning, the control city does not return zero, and
+three of five pre-specified tests fail. We therefore read it as an upper bound. The
+same reasoning applies to any counterfactual share taken from a well-scoring model: skill
+validates the prediction, not the partial effect, and only tests that could have failed
+validate the effect. Had we reported the share with its bootstrap interval alone, 14.7\%
+with $\pm3$ points would have looked like a settled result.
+
+\emph{Limitations.}
+(i) The design is observational; no test here establishes causation, and day of season
+remains collinear with fires. Models without the calendar term, or with fire anomalies
+relative to a seasonal climatology, were planned but not run.
+(ii) One pooled model serves four cities. Station-specific models would show how much of the
+Karachi share is an artefact; they were not fitted, and with 555 to 710 station-days each
+they would be data-poor.
+(iii) Fire counts come from one satellite with one early-afternoon overpass and miss cloudy
+and late-day burning; the November 2024 episode suggests this is material.
+(iv) Each city has a single monitor on a diplomatic compound, and coordinates are
+approximate; nothing here speaks to spatial variation inside a city.
+(v) The upwind sector uses a daily mean wind at one pressure level rather than trajectories.
+The choice matters: an interim run using the 100~m wind gave Peshawar a share near 10\%
+instead of 1\% and placed Lahore's signal in the 50--150~km ring.
+(vi) The bootstrap intervals on the shares resample held-out days with the fitted model
+fixed, so they understate model uncertainty; the gap between ridge and LightGBM (up to 11
+points in one winter) is a better guide.
+(vii) A share of the seasonal mean says nothing about chemistry: secondary aerosol formed
+from fire emissions over several days would be credited to weather.
+(viii) Held-out winters can precede training winters, so the scores describe explanation,
+not forecasting.
+
+\section{Conclusion}
+We asked how much of the smog-season \PM{} in Pakistani Punjab is attributable to
+crop-residue fires and built the analysis so that the answer could be shown wrong. Weather
+and calendar explain 70\% of day-to-day variance on unseen winters, and fires add nothing
+measurable to that. Models attribute 15--20\% of Lahore's seasonal \PM{} to fires, but only
+the transport signal from the 150--300~km ring and the distance gradient withstand the
+pre-specified tests, and the share fails a control-city test and a dose--response check. The
+defensible statement is that fires contribute at most about a fifth of Lahore's seasonal
+\PM{} and that stagnation, acting on emissions present all winter, accounts for most of the
+day-to-day variation. Station-specific models, a second fire sensor and trajectory-based
+exposure are the steps most likely to turn the upper bound into an estimate.
+
+\section*{Acknowledgment}
+A large language model assistant (Claude, Anthropic) was used for drafting and revising code
+and text. The authors checked all results against the pipeline outputs. Code and processed
+tables are available from the authors on request.
+
+\begin{thebibliography}{00}
+\bibitem{dawn2024} ``Smog: Is agri the cause or casualty?'' \emph{Dawn}, 2024. [Online].
+Available: \url{https://www.dawn.com/news/1873078}
+\bibitem{dawn2025} ``Lahore air pollution a year-round problem, worsened by winter and
+agricultural burning,'' \emph{Dawn}, 2025. [Online]. Available:
+\url{https://www.dawn.com/news/2042329}
+\bibitem{liu2018} T. Liu \emph{et al.}, ``Seasonal impact of regional outdoor biomass burning
+on air pollution in three Indian cities: Delhi, Bengaluru, and Pune,'' \emph{Atmos.
+Environ.}, vol. 172, pp. 83--92, 2018.
+\bibitem{singh2025} S. Singh and A. Srivastava, ``Machine learning approach to PM2.5
+forecasting and health risk assessment during stubble burning period in Delhi,''
+\emph{Aerosol Sci. Technol.}, vol. 59, no. 11, pp. 1385--1404, 2025.
+\bibitem{mangaraj2025} P. Mangaraj \emph{et al.}, ``Weak coupling of observed surface PM2.5
+in Delhi-NCR with rice crop residue burning in Punjab and Haryana,'' \emph{npj Clim. Atmos.
+Sci.}, vol. 8, Art. no. 18, 2025.
+\bibitem{mehmood2026} A. Mehmood, ``Quantifying the link between crop residue burning and air
+quality over Punjab, Pakistan (2004--2024),'' Research Square, preprint, 2026.
+\bibitem{bakker2026} D. Bakker and H. Pervaiz, ``A quantitative analysis of the contribution
+of crop residue burning to the air quality in Lahore, Pakistan,'' \emph{J. Atmos. Pollut.},
+vol. 11, no. 1, 2026.
+\bibitem{grange2019} S. K. Grange and D. C. Carslaw, ``Using meteorological normalisation to
+detect interventions in air quality time series,'' \emph{Sci. Total Environ.}, vol. 653,
+pp. 578--588, 2019.
+\bibitem{rangel2019} M. A. Rangel and T. S. Vogl, ``Agricultural fires and health at birth,''
+\emph{Rev. Econ. Statist.}, vol. 101, no. 4, pp. 616--630, 2019.
+\bibitem{roberts2017} D. R. Roberts \emph{et al.}, ``Cross-validation strategies for data
+with temporal, spatial, hierarchical, or phylogenetic structure,'' \emph{Ecography}, vol.
+40, no. 8, pp. 913--929, 2017.
+\bibitem{schroeder2014} W. Schroeder, P. Oliva, L. Giglio, and I. A. Csiszar, ``The new VIIRS
+375 m active fire detection data product: Algorithm description and initial assessment,''
+\emph{Remote Sens. Environ.}, vol. 143, pp. 85--96, 2014.
+\bibitem{zanaga2022} D. Zanaga \emph{et al.}, ``ESA WorldCover 10 m 2021 v200,'' Zenodo,
+2022.
+\bibitem{hersbach2020} H. Hersbach \emph{et al.}, ``The ERA5 global reanalysis,'' \emph{Quart.
+J. Roy. Meteorol. Soc.}, vol. 146, no. 730, pp. 1999--2049, 2020.
+\bibitem{hoerl1970} A. E. Hoerl and R. W. Kennard, ``Ridge regression: Biased estimation for
+nonorthogonal problems,'' \emph{Technometrics}, vol. 12, no. 1, pp. 55--67, 1970.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol. 45, no. 1,
+pp. 5--32, 2001.
+\bibitem{ke2017} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting
+decision tree,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 30, 2017, pp. 3146--3154.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting
+model predictions,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 30, 2017, pp.
+4765--4774.
+\bibitem{duan1983} N. Duan, ``Smearing estimate: A nonparametric retransformation method,''
+\emph{J. Amer. Statist. Assoc.}, vol. 78, no. 383, pp. 605--610, 1983.
+\bibitem{kunsch1989} H. R. K\"unsch, ``The jackknife and the bootstrap for general stationary
+observations,'' \emph{Ann. Statist.}, vol. 17, no. 3, pp. 1217--1241, 1989.
+\end{thebibliography}
+
+\end{document}
