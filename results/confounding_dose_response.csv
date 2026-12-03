@@ -1,0 +1,9 @@
+variant,model,Dec-Jan,Oct-Nov
+fire_anomaly,lgbm,7.5,-4.0
+fire_anomaly,ridge,8.3,13.1
+main,lgbm,13.4,17.8
+main,ridge,14.4,27.6
+no_calendar,lgbm,15.9,23.6
+no_calendar,ridge,15.8,28.5
+station_specific,lgbm,11.5,11.9
+station_specific,ridge,15.7,32.7

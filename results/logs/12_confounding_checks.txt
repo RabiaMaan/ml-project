@@ -1,0 +1,67 @@
+﻿done main ridge
+done main lgbm
+done no_calendar ridge
+done no_calendar lgbm
+done fire_anomaly ridge
+done fire_anomaly lgbm
+done station_specific ridge
+done station_specific lgbm
+
+=== Held-out skill without / with fires and zero-fire share, by variant ===
+         variant model station    n  r2_weather  r2_fires  rmse_weather  rmse_fires  rmse_change  share_pct  share_season_mean
+            main ridge     all 2620       0.591     0.602         0.432       0.426       -0.006     10.708             10.573
+            main ridge Karachi  555       0.408     0.412         0.479       0.477       -0.002     13.500             13.634
+            main ridge  Lahore  662       0.290     0.345         0.441       0.424       -0.017     19.675             19.681
+            main  lgbm     all 2620       0.698     0.700         0.371       0.370       -0.001      7.901              7.742
+            main  lgbm Karachi  555       0.529     0.528         0.427       0.428        0.001      8.269              8.510
+            main  lgbm  Lahore  662       0.541     0.554         0.354       0.350       -0.005     15.120             14.686
+     no_calendar ridge     all 2620       0.590     0.601         0.432       0.427       -0.006     11.444             11.313
+     no_calendar ridge Karachi  555       0.400     0.410         0.482       0.478       -0.004     14.576             14.805
+     no_calendar ridge  Lahore  662       0.303     0.349         0.437       0.422       -0.015     20.931             20.961
+     no_calendar  lgbm     all 2620       0.661     0.668         0.393       0.389       -0.004     10.115              9.958
+     no_calendar  lgbm Karachi  555       0.523     0.519         0.430       0.432        0.002     11.616             11.645
+     no_calendar  lgbm  Lahore  662       0.424     0.462         0.397       0.384       -0.013     18.967             18.570
+    fire_anomaly ridge     all 2620       0.591     0.590         0.432       0.433        0.001      6.009              5.994
+    fire_anomaly ridge Karachi  555       0.408     0.403         0.479       0.481        0.002      9.839              9.852
+    fire_anomaly ridge  Lahore  662       0.290     0.264         0.441       0.449        0.008     10.095             10.152
+    fire_anomaly  lgbm     all 2620       0.698     0.696         0.371       0.373        0.001      2.278              2.427
+    fire_anomaly  lgbm Karachi  555       0.529     0.525         0.427       0.429        0.002      1.430              1.783
+    fire_anomaly  lgbm  Lahore  662       0.541     0.523         0.354       0.362        0.007      2.944              3.182
+station_specific ridge     all 2620       0.646     0.650         0.402       0.400       -0.002     11.600             11.490
+station_specific ridge Karachi  555       0.486     0.477         0.446       0.450        0.004      9.613              9.379
+station_specific ridge  Lahore  662       0.375     0.436         0.414       0.393       -0.020     22.390             22.207
+station_specific  lgbm     all 2620       0.684     0.687         0.380       0.378       -0.002      5.150              5.114
+station_specific  lgbm Karachi  555       0.514     0.501         0.434       0.440        0.006     -2.639             -2.100
+station_specific  lgbm  Lahore  662       0.531     0.538         0.358       0.356       -0.003     11.644             11.116
+
+=== Lahore zero-fire share (%) by period ===
+ period                  Dec-Jan  Oct-Nov
+variant          model                  
+fire_anomaly     lgbm       7.5     -4.0
+                 ridge      8.3     13.1
+main             lgbm      13.4     17.8
+                 ridge     14.4     27.6
+no_calendar      lgbm      15.9     23.6
+                 ridge     15.8     28.5
+station_specific lgbm      11.5     11.9
+                 ridge     15.7     32.7
+
+=== Placebo contrast (upwind - downwind), 150-300 km ring ===
+         variant subset  ring_km  lag  upwind  downwind  downwind_lo  downwind_hi  contrast  contrast_lo  contrast_hi verdict
+            main    all      300    0  0.0277   -0.0312      -0.0544      -0.0077    0.0589       0.0252       0.0912    PASS
+            main    all      300    1  0.0357   -0.0029      -0.0268       0.0144    0.0386       0.0107       0.0672    PASS
+     no_calendar    all      300    0  0.0257   -0.0396      -0.0663      -0.0157    0.0653       0.0337       0.0969    PASS
+     no_calendar    all      300    1  0.0333   -0.0084      -0.0293       0.0111    0.0417       0.0129       0.0790    PASS
+    fire_anomaly    all      300    0  0.0164   -0.0278      -0.0469      -0.0045    0.0441       0.0095       0.0734    PASS
+    fire_anomaly    all      300    1  0.0212   -0.0077      -0.0251       0.0096    0.0289       0.0007       0.0590    PASS
+station_specific Lahore      300    0  0.0382    0.0079      -0.0221       0.0365    0.0303      -0.0061       0.0628    FAIL
+station_specific Lahore      300    1  0.0353    0.0103      -0.0199       0.0400    0.0250      -0.0138       0.0609    FAIL
+
+=== Placebo verdicts, all rings ===
+ring_km                   50          150         300      
+lag                         0     1     0     1     0     1
+variant          subset                                    
+fire_anomaly     all     FAIL  FAIL  FAIL  FAIL  PASS  PASS
+main             all     FAIL  FAIL  PASS  FAIL  PASS  PASS
+no_calendar      all     FAIL  FAIL  FAIL  FAIL  PASS  PASS
+station_specific Lahore  FAIL  FAIL  FAIL  FAIL  FAIL  FAIL

@@ -12,7 +12,7 @@ import nbformat as nbf
 REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
 SCRIPTS = ["common", "dips", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
            "04_features", "05_merge", "00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
-           "11_figures", "08_summary", "make_manifest"]
+           "12_confounding_checks", "11_figures", "08_summary", "make_manifest"]
 DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",
         "data/interim/fire_features.parquet", "data/interim/log_pm25.csv", "data/interim/log_fires.csv",
         "data/interim/log_met.csv", "data/interim/log_features.csv", "data/interim/log_merge.csv",
@@ -126,8 +126,9 @@ if RUN_FROM_RAW:
             print("firms", dst.name)
     for s in ("download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries", "04_features", "05_merge"):
         print("=== running", s, flush=True); subprocess.run([sys.executable, f"src/{s}.py"], check=True)''')
-cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, summary.
-for s in ("00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "11_figures", "08_summary"):
+cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, confounding checks, summary.
+for s in ("00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "12_confounding_checks",
+          "11_figures", "08_summary"):
     print("=== running", s, flush=True)
     subprocess.run([sys.executable, f"src/{s}.py"], check=True)
 print("done; results in", ROOT / "results")''')
@@ -176,6 +177,15 @@ pd.read_csv(R / "residual_normality.csv")''',
 r'''display(Image(filename=str(R / "fig_mutual_information.png"), width=650))
 display(pd.read_csv(R / "feature_relevance_mutual_information.csv").head(15))
 pd.read_csv(R / "feature_relevance_mutual_information.csv").head(5)''',
+r'''# Confounding checks (12_confounding_checks.py): can the fire effect be separated from the season it shares with winter weather?
+# Variants: main run; no day_of_season; fire features as deviations from the weekly norm; one model per city.
+C = pd.read_csv(R / "confounding_checks.csv")
+display(C[C.station == "all"][["variant", "model", "r2_weather", "r2_fires", "rmse_change"]].round(3))
+display(C[C.station != "all"].pivot_table(index=["variant", "model"], columns="station", values="share_pct").round(1))
+print("Lahore zero-fire share (%) in the burning months and after them")
+display(pd.read_csv(R / "confounding_dose_response.csv"))
+Pl = pd.read_csv(R / "confounding_placebo.csv")
+Pl[Pl.ring_km == 300][["variant", "subset", "lag", "upwind", "downwind", "contrast", "contrast_lo", "contrast_hi", "verdict"]]''',
 r'''for name in ["fig_fire_share_ci", "fig_placebo_coefficients", "fig_obs_vs_pred", "fig_wind_vs_fires_lahore", "fig_model_metrics"]:
     display(Image(filename=str(R / f"{name}.png"), width=900))''',
 r'''display(pd.read_csv(R / "worst_predicted_days.csv").head(10))

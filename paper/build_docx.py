@@ -37,13 +37,21 @@ for env, content in re.findall(r"\\begin\{(table|figure)\*?\}(.*?)\\end\{\1\*?\}
         nf += 1; LABEL[lab] = str(nf)
 for i, lab in enumerate(re.findall(r"\\begin\{equation\}.*?\\label\{([^}]*)\}", body, re.S)):
     LABEL[lab] = str(i + 1)
+ns = nb = 0                                       # section labels, IEEE style: "V" or "V-D"
+for kind, lab in re.findall(r"\\(section|subsection)\{(?:[^{}]|\{[^{}]*\})*\}\s*(?:\\label\{([^}]*)\})?", body):
+    if kind == "section":
+        ns += 1; nb = 0
+    else:
+        nb += 1
+    if lab:
+        LABEL[lab] = ROMAN[ns - 1] + (f"-{chr(64 + nb)}" if kind == "subsection" else "")
 
 
 # ---------------------------------------------------------------- inline LaTeX -> runs
 def math_runs(s):
     """A small subset of TeX maths -> [(text, fmt)] with sub/superscripts and italic variables."""
     for a, b in ((r"\pm", "\u00b1"), (r"\log", "log"), (r"\circ", "\u00b0"), (r"\ge", "\u2265"), (r"\mu", "\u00b5"),
-                 (r"\sum", "\u2211"), (r"\exp", "exp"), (r"\,", " "), ("-", "\u2212")):
+                 (r"\sum", "\u2211"), (r"\rightarrow", "\u2192"), (r"\exp", "exp"), (r"\,", " "), (r"\%", "%"), ("-", "\u2212")):
         s = s.replace(a, b)
     s = re.sub(r"\\(?:mathrm|text)\{([^{}]*)\}", lambda m: "\x01" + m.group(1) + "\x02", s)   # upright text
     out, i, upright = [], 0, False
@@ -208,7 +216,7 @@ def add_table(content):
             continue
         cells = []
         for c in r.split("&"):
-            m = re.match(r"\s*\\multicolumn\{(\d)\}\{[^}]*\}\{(.*)\}\s*$", c, re.S)
+            m = re.match(r"\s*\\multicolumn\{(\d)\}\{[^{}]*\}\{(.*)\}\s*$", c, re.S)
             cells.append((m.group(2), int(m.group(1))) if m else (c.strip(), 1))
         rows.append(cells)
     ncol = sum(span for _, span in rows[-1])

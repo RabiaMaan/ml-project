@@ -35,9 +35,13 @@ results were seen. Weather and calendar explain 70\% of the held-out variance in
 adding fires changes it by less than 0.01. The models nevertheless attribute 15--20\% of
 Lahore's seasonal \PM{} to fires and about 1\% in Islamabad and Peshawar. Only two of the five
 tests pass: a downwind placebo supports transport from fires 150--300~km away, but the control
-city fails and the attributed share barely responds to a tenfold drop in fire counts. We
-conclude that weather trapping dominates day-to-day variability and that 15--20\% is an upper
-bound on, not a measurement of, the fire contribution.
+city fails. Because burning and winter stagnation coincide, three further checks target that
+confounding directly. Dropping the calendar term raises Lahore's share to 19--21\%, fitting
+each city separately removes the control city's share, and replacing fire counts by their
+deviation from the weekly norm leaves 3--10\% and no skill, while the placebo contrast
+survives. We conclude that weather trapping dominates day-to-day variability and that the
+data constrain Lahore's fire share only to a range of roughly 3--20\%, set by how much of the
+shared seasonal signal a model lets fires claim.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,16 +74,16 @@ cities, scored on winters never seen in training;
 same fires in the downwind sector), a control city and a distance gradient, with pass criteria
 fixed in code before the results were inspected;
 \item evidence that predictive skill and attributed share dissociate: fires add no held-out
-skill yet receive 15--20\% of Lahore's \PM{}, and we show which part of that number the
-tests support and which they do not;
+skill yet receive 15--20\% of Lahore's \PM{}, with three confounding checks that show how far
+that number moves when fires are denied the seasonal signal they share with the weather;
 \item an error analysis that traces the largest failures to a specific episode and to a
 weakness of the exposure variable.
 \end{itemize}
 
 \section{Related Work}
 Liu \emph{et al.}~\cite{liu2018} regressed PM$_{10}$ anomalies in Delhi on airport weather
-and MODIS fire radiative power inside a trajectory-defined airshed, obtaining an in-sample
-adjusted $R^2$ of 0.39. The study has one fire variable, no held-out test and no placebo.
+and MODIS fire radiative power (in-sample adjusted $R^2$ 0.39), with one fire variable, no
+held-out test and no placebo.
 Singh and Srivastava~\cite{singh2025} predicted Delhi \PM{} in the burning months with neural
 networks, support vector machines and random forests ($R^2=0.84$ for the forest), but used
 same-day co-pollutants as inputs, a 70/30 split that is not blocked in time, and no fire
@@ -197,6 +201,16 @@ at lags 2 and 3.
 \item \emph{Distance gradient (G)}: Lahore's share exceeds those of Islamabad and Peshawar.
 \item \emph{Skill (S)}: adding fires does not worsen pooled held-out RMSE by more than 0.005.
 \end{itemize}
+
+\subsection{Confounding Checks}
+Burning and winter stagnation occupy the same weeks, so three variants of the whole analysis
+each close one route by which fires could stand in for the season. \emph{No calendar} drops
+day of season. \emph{Fire anomaly} replaces every fire feature by its deviation from the
+station's mean for that week of the season, computed on the training winters only, so that
+only unusually heavy or light burning remains. \emph{Per-city models} fit each city
+separately, so Lahore's fire response cannot be lent to another city. These were added after
+the main results were known and are sensitivity analyses, not pre-specified tests; they reuse
+the hyperparameters of the main run.
 
 \section{Results}
 \subsection{Predictive Skill on Unseen Winters}
@@ -335,18 +349,8 @@ could residual seasonal confounding, and we cannot separate the two.
 
 \emph{The control city.} Karachi receives 8.5\% (LightGBM) to 13.6\% (ridge). The design
 assumed it was free of fires, and it is not: its rings contain 180 to 910 upwind detections
-per season, on 59\% of days, mostly in December and January. The test therefore cannot
-distinguish a real contribution from agricultural burning in Sindh from an artefact of
-fitting one pooled model, in which fire responses learned mainly from Lahore are applied to
-Karachi. Either way the pre-specified criterion is not met.
-
-\emph{A dose--response check.} After seeing these results we compared months. Median upwind
-detections around Lahore fall from 62 per day in November to 12 in December and 3 in
-January, yet the LightGBM share falls only from 17.8\% in October--November to 13.4\% in
-December--January. A share that barely responds to a tenfold fall in exposure behaves like
-an indicator that any fire was detected rather than like a dose. Because 98\% of Lahore's
-smog-season days have at least one upwind detection at some ring and lag, setting fires to
-zero in~(\ref{eq:e1}) moves the model to a region it almost never observed in Lahore.
+per season, on 59\% of days, mostly in December and January. The pre-specified criterion is
+not met; Section~\ref{sec:confound} shows how much of this is an artefact of pooling.
 
 \begin{figure}[t]
 \centering
@@ -360,6 +364,63 @@ Fig.~\ref{fig:wind} gives the physical reason the coupling is weak. The transpor
 Lahore in the smog season comes mostly from the north-west, while 71\% of the fires
 within 300~km lie in the south-east quadrant. On only 13\% of days does the wind blow from the fire
 quadrant.
+
+\subsection{Separating Fires from the Season}
+\label{sec:confound}
+Table~\ref{tab:confound} repeats the analysis under the three confounding checks.
+
+\begin{table}[t]
+\caption{Confounding checks. $R^2$ and shares are pooled over all held-out days, so the main
+row differs slightly from Tables~\ref{tab:skill} and~\ref{tab:share}. Placebo is upwind minus
+downwind, 150--300~km, lag 0}
+\label{tab:confound}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & $R^2$ weather & \multicolumn{2}{c}{Lahore share (\%)} & Karachi & \\
+\cmidrule(lr){3-4}
+Variant & $\rightarrow$ + fires & LGBM & ridge & LGBM & Placebo \\
+\midrule
+Main & 0.698 $\rightarrow$ 0.700 & 15.1 & 19.7 & 8.3 & $+0.059^{*}$ \\
+No calendar & 0.661 $\rightarrow$ 0.668 & 19.0 & 20.9 & 11.6 & $+0.065^{*}$ \\
+Fire anomaly & 0.698 $\rightarrow$ 0.696 & 2.9 & 10.1 & 1.4 & $+0.044^{*}$ \\
+Per-city models & 0.684 $\rightarrow$ 0.687 & 11.6 & 22.4 & $-2.6$ & $+0.030$ \\
+\bottomrule
+\multicolumn{6}{l}{$^{*}$95\% interval above zero. Per-city placebo is for Lahore alone.}
+\end{tabular}
+\end{table}
+
+\emph{No calendar.} Without day of season the weather-only $R^2$ falls from 0.698 to 0.661
+and fires recover 0.007 of it. Lahore's share rises to 19--21\%, and Karachi's rises with it
+to 11.6\%. Fires absorb part of what the calendar carried, in the control city as much as in
+Lahore, which is how a seasonal proxy behaves.
+
+\emph{Fire anomaly.} Once the weekly norm is removed, fires add no skill (pooled $R^2$ 0.696
+against 0.698; in Lahore the RMSE worsens by 0.007) and the LightGBM share for Lahore falls
+to 2.9\%, the ridge share to 10.1\%. Unusually heavy burning for the time of year does not
+predict unusually high \PM{}. The placebo contrast nevertheless survives, at
+$+0.044$ $[0.010, 0.073]$ for lag 0 and $+0.029$ $[0.001, 0.059]$ for lag 1, so the
+direction-specific signal in the 150--300~km ring is not a calendar artefact. It is real and
+small.
+
+\emph{Per-city models.} Fitted alone, LightGBM gives Karachi $-2.6\%$, negative in every
+winter. The 8.5\% of the pooled model was therefore lent from Lahore, and the share criterion of the
+control test would have been met. Ridge still gives Karachi 9.6\%; it keeps a penalty tuned for the pooled data.
+Lahore's own share is 11.6\% (LightGBM) and 22.4\% (ridge). Its placebo contrast keeps the
+same sign but, with 662 days, the interval includes zero ($+0.030$ $[-0.006, 0.063]$).
+
+\emph{Dose--response.} Median upwind detections around Lahore fall from 62 per day in
+November to 3 in January, yet the main LightGBM share falls only from 17.8\% in
+October--November to 13.4\% in December--January. A share that barely responds to a
+twentyfold fall in exposure behaves like an indicator that any fire was detected, not like a
+dose. Because 98\% of Lahore's smog-season days have an upwind detection at some ring and
+lag, setting fires to zero in~(\ref{eq:e1}) moves the model to a region it almost never
+observed there.
+
+Across these specifications Lahore's share runs from 3\% to 22\%, ordered by how much of the
+shared seasonal signal each one lets fires claim.
 
 \subsection{What the Models Use}
 Mean absolute SHAP values for LightGBM rank day of season (0.21 log units) and the Lahore
@@ -418,24 +479,25 @@ Cities away from the burning belt show essentially none.
 
 \emph{What it does not support.} The headline share of 15--20\% for Lahore is not a
 measurement. It rests on a partial effect in a model where fires add no predictive skill, it
-is nearly insensitive to the amount of burning, the control city does not return zero, and
-three of five pre-specified tests fail. We therefore read it as an upper bound. The
-same reasoning applies to any counterfactual share taken from a well-scoring model: skill
-validates the prediction, not the partial effect, and only tests that could have failed
-validate the effect. Had we reported the share with its bootstrap interval alone, 14.7\%
-with $\pm3$ points would have looked like a settled result.
+is nearly insensitive to the amount of burning, and it moves between 3\% and 22\% under
+specifications that are each defensible. The seasonal cycle that burning shares with
+stagnation is the bulk of the attributed share, and observational data of this kind cannot
+assign it. What can be said is narrower: the part of Lahore's \PM{} that tracks
+\emph{departures} of burning from its weekly norm is a few percent, and 20\% is a ceiling
+reached only if the entire shared seasonal signal is credited to fires. The same reasoning
+applies to any counterfactual share taken from a well-scoring model: skill validates the
+prediction, not the partial effect. Had we reported the share with its bootstrap interval
+alone, 14.7\% with $\pm3$ points would have looked like a settled result.
 
 \emph{Limitations.}
-(i) The design is observational; no test here establishes causation, and day of season
-remains collinear with fires. Models without the calendar term, or with fire anomalies
-relative to a seasonal climatology, were planned but not run.
-(ii) One pooled model serves four cities. Station-specific models would show how much of the
-Karachi share is an artefact; they were not fitted, and with 555 to 710 station-days each
-they would be data-poor.
+(i) The design is observational. The confounding checks bracket the fire share but cannot
+remove the collinearity between burning and the season, and they were specified after the
+main results.
+(ii) The per-city models have 555 to 710 station-days each and reuse hyperparameters tuned
+for the pooled model; LightGBM and ridge disagree for Karachi.
 (iii) Fire counts come from one satellite with one early-afternoon overpass and miss cloudy
 and late-day burning; the November 2024 episode suggests this is material.
-(iv) Each city has a single monitor on a diplomatic compound, and coordinates are
-approximate; nothing here speaks to spatial variation inside a city.
+(iv) Each city has a single monitor on a diplomatic compound.
 (v) The upwind sector uses a daily mean wind at one pressure level rather than trajectories.
 The choice matters: an interim run using the 100~m wind gave Peshawar a share near 10\%
 instead of 1\% and placed Lahore's signal in the 50--150~km ring.
@@ -453,11 +515,14 @@ crop-residue fires and built the analysis so that the answer could be shown wron
 and calendar explain 70\% of day-to-day variance on unseen winters, and fires add nothing
 measurable to that. Models attribute 15--20\% of Lahore's seasonal \PM{} to fires, but only
 the transport signal from the 150--300~km ring and the distance gradient withstand the
-pre-specified tests, and the share fails a control-city test and a dose--response check. The
-defensible statement is that fires contribute at most about a fifth of Lahore's seasonal
-\PM{} and that stagnation, acting on emissions present all winter, accounts for most of the
-day-to-day variation. Station-specific models, a second fire sensor and trajectory-based
-exposure are the steps most likely to turn the upper bound into an estimate.
+pre-specified tests. Because burning and stagnation share a season, the share depends on the
+specification: 19--21\% without a calendar term, 12--22\% for Lahore fitted alone, and
+3--10\% when only departures from the weekly norm of burning are allowed to count. The
+defensible statement is that fires contribute somewhere between a few percent and a fifth of
+Lahore's seasonal \PM{}, that a direction-specific transport signal exists but is small, and
+that stagnation acting on emissions present all winter accounts for most of the day-to-day
+variation. Separating the two further needs variation that the season does not supply: a
+second fire sensor, trajectory-based exposure, or a winter in which burning is curtailed.
 
 \section*{Acknowledgment}
 A large language model assistant (Claude, Anthropic) was used for drafting and revising code
