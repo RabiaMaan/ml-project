@@ -1,0 +1,9 @@
+period,station,days,pm25,blh_mean_m,upwind_300km_per_day,days_with_upwind_fire_pct
+spring (Apr-May),Islamabad,289,30.2,534.8,1.9,10.4
+spring (Apr-May),Karachi,223,29.4,488.3,0.1,3.6
+spring (Apr-May),Lahore,311,78.2,770.1,15.9,64.6
+spring (Apr-May),Peshawar,310,46.6,752.8,2.9,11.6
+smog season (Oct-Jan),Islamabad,710,81.6,230.5,2.6,7.5
+smog season (Oct-Jan),Karachi,555,78.6,427.1,5.8,56.2
+smog season (Oct-Jan),Lahore,662,213.2,273.5,23.8,72.2
+smog season (Oct-Jan),Peshawar,693,129.7,266.0,1.0,7.4

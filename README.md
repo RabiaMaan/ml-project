@@ -43,6 +43,13 @@ python src/09_diagnostics.py       # logistic hazardous-day model, MLE and resid
                                    # information, gradient-descent check, error analysis -> results/
 python src/10_validity_tests.py    # pre-specified pass/fail criteria for placebo, lag, control city -> results/
 python src/12_confounding_checks.py  # confounding checks: no calendar term, fire anomalies, per-city models -> results/confounding_*.csv
+python src/13_final_extensions.py   # station-specific models + control-city test, quantile prediction intervals,
+                                   # error by wind sector, lagged-PM2.5 sensitivity -> results/final/
+python src/14_spring_test.py        # same analysis on April-May wheat-residue burning (no winter stagnation):
+                                   # skill, zero-fire share, upwind vs downwind placebo -> results/final/spring_*.csv
+python src/15_future_fire_placebo.py  # fires on days t+1..t+3 cannot affect today: lead coefficients should be zero
+python src/16_weather_regimes.py     # k-means weather regimes; PM2.5 on high- vs low-fire days within a regime
+python src/17_wind_identified_share.py  # fire share from upwind-minus-downwind coefficients only, refitted bootstrap
 python src/11_figures.py           # report figures: shares with CIs, placebo forest plot, obs vs pred, wind vs fires
 python src/08_summary.py           # collects logs and results into results/SUMMARY.md
 ```

@@ -1,0 +1,11 @@
+model,station,n_days,r2_log_lag_only,r2_log_lag_and_fires,rmse_log_lag_and_fires,same_day_fire_share_pct
+ridge,all,2575,0.792,0.794,0.302,4.1
+ridge,Lahore,655,0.658,0.672,0.3,7.6
+ridge,Islamabad,700,0.772,0.776,0.237,0.6
+ridge,Peshawar,677,0.6,0.596,0.33,0.5
+ridge,Karachi,543,0.664,0.665,0.338,4.9
+lgbm,all,2575,0.819,0.818,0.284,4.6
+lgbm,Lahore,655,0.728,0.728,0.273,8.9
+lgbm,Islamabad,700,0.811,0.807,0.22,0.5
+lgbm,Peshawar,677,0.656,0.652,0.306,0.4
+lgbm,Karachi,543,0.667,0.669,0.336,5.0

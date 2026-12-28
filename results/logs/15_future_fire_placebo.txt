@@ -1,0 +1,28 @@
+﻿station-days with complete lead features: 2620 of 2620
+correlation of today's upwind count with the count k days ahead (150-300 km, Lahore): {1: np.float64(0.51), 2: np.float64(0.25), 3: np.float64(0.18)}
+
+=== Upwind coefficient by day relative to the measurement (per SD of log count); contrast = upwind - downwind ===
+subset    n  ring_km day kind  upwind  upwind_lo  upwind_hi  contrast  contrast_lo  contrast_hi  upwind_differs_from_zero
+   all 2620      300 t-1  lag  0.0406     0.0117     0.0670    0.0389       0.0091       0.0669                      True
+   all 2620      300   t  lag  0.0318     0.0105     0.0543    0.0422       0.0104       0.0694                      True
+   all 2620      300 t+1 lead  0.0063    -0.0113     0.0244    0.0277       0.0053       0.0495                     False
+   all 2620      300 t+2 lead -0.0001    -0.0213     0.0204    0.0144      -0.0086       0.0362                     False
+   all 2620      300 t+3 lead -0.0100    -0.0296     0.0100    0.0188      -0.0047       0.0417                     False
+Lahore  662      300 t-1  lag  0.0348     0.0135     0.0556    0.0206      -0.0115       0.0548                      True
+Lahore  662      300   t  lag  0.0362     0.0135     0.0566    0.0286      -0.0072       0.0605                      True
+Lahore  662      300 t+1 lead  0.0082    -0.0189     0.0411   -0.0175      -0.0550       0.0263                     False
+Lahore  662      300 t+2 lead  0.0094    -0.0184     0.0415    0.0126      -0.0268       0.0524                     False
+Lahore  662      300 t+3 lead  0.0213    -0.0054     0.0489    0.0208      -0.0156       0.0603                     False
+
+=== Real days (t, t-1) against future days (t+1..t+3); contrast = real - future ===
+subset    n  ring_km  upwind  upwind_lo  upwind_hi  contrast  contrast_lo  contrast_hi  upwind_differs_from_zero  future_mean  future_lo  future_hi
+   all 2620       50 -0.0037    -0.0186     0.0121    0.0047      -0.0213       0.0312                     False      -0.0083    -0.0294     0.0099
+   all 2620      150 -0.0066    -0.0250     0.0135   -0.0231      -0.0473       0.0025                     False       0.0165    -0.0023     0.0347
+   all 2620      300  0.0362     0.0141     0.0585    0.0375       0.0172       0.0574                      True      -0.0013    -0.0138     0.0126
+Lahore  662       50 -0.0085    -0.0202     0.0045    0.0145      -0.0135       0.0367                     False      -0.0230    -0.0435     0.0028
+Lahore  662      150  0.0072    -0.0101     0.0230   -0.0023      -0.0224       0.0220                     False       0.0095    -0.0104     0.0267
+Lahore  662      300  0.0355     0.0149     0.0546    0.0225       0.0009       0.0408                      True       0.0130    -0.0092     0.0372
+
+Future-fire placebo, 150-300 km, all: PASS (0 of 3 lead coefficients differ from zero)
+
+Future-fire placebo, 150-300 km, Lahore: PASS (0 of 3 lead coefficients differ from zero)

@@ -12,7 +12,7 @@ import nbformat as nbf
 REPO_RAW = "https://raw.githubusercontent.com/RabiaMaan/ml-project/main"
 SCRIPTS = ["common", "dips", "download_worldcover", "01_pm25", "02_fires", "03c_era5_timeseries",
            "04_features", "05_merge", "00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests",
-           "12_confounding_checks", "11_figures", "08_summary", "make_manifest"]
+           "12_confounding_checks", "13_final_extensions", "14_spring_test", "15_future_fire_placebo", "16_weather_regimes", "17_wind_identified_share", "11_figures", "08_summary", "make_manifest"]
 DATA = ["data/interim/pm25_daily.parquet", "data/interim/fires_crop.parquet", "data/interim/met_daily.parquet",
         "data/interim/fire_features.parquet", "data/interim/log_pm25.csv", "data/interim/log_fires.csv",
         "data/interim/log_met.csv", "data/interim/log_features.csv", "data/interim/log_merge.csv",
@@ -128,7 +128,7 @@ if RUN_FROM_RAW:
         print("=== running", s, flush=True); subprocess.run([sys.executable, f"src/{s}.py"], check=True)''')
 cells.append('''# Modelling stage: EDA, leave-one-season-out models, attribution, diagnostics, validity tests, confounding checks, summary.
 for s in ("00_eda", "00b_quality_checks", "06_models", "07_attribution", "09_diagnostics", "10_validity_tests", "12_confounding_checks",
-          "11_figures", "08_summary"):
+          "13_final_extensions", "14_spring_test", "15_future_fire_placebo", "16_weather_regimes", "17_wind_identified_share", "11_figures", "08_summary"):
     print("=== running", s, flush=True)
     subprocess.run([sys.executable, f"src/{s}.py"], check=True)
 print("done; results in", ROOT / "results")''')
@@ -186,6 +186,25 @@ print("Lahore zero-fire share (%) in the burning months and after them")
 display(pd.read_csv(R / "confounding_dose_response.csv"))
 Pl = pd.read_csv(R / "confounding_placebo.csv")
 Pl[Pl.ring_km == 300][["variant", "subset", "lag", "upwind", "downwind", "contrast", "contrast_lo", "contrast_hi", "verdict"]]''',
+r'''# Final-report extensions (13_final_extensions.py): station-specific models and the control-city test,
+# quantile prediction intervals, error by wind sector, lagged-PM2.5 sensitivity.
+F = R / "final"
+S = pd.read_csv(F / "station_specific_fire_shares.csv")
+display(S.pivot_table(index=["station", "season"], columns="model", values="fire_share_pct"))
+display(pd.read_csv(F / "control_city_station_specific_test.csv"))
+display(pd.read_csv(F / "prediction_interval_coverage.csv"))
+Wd = pd.read_csv(F / "error_analysis_by_wind_sector.csv"); display(Wd[Wd.station == "Lahore"])
+display(pd.read_csv(F / "lagged_pm25_sensitivity.csv"))
+# Spring wheat-burning test (14_spring_test.py): the same analysis in April-May, without winter stagnation
+display(pd.read_csv(F / "spring_context.csv"))
+display(pd.read_csv(F / "spring_skill_share.csv"))
+Sp = pd.read_csv(F / "spring_placebo.csv"); display(Sp[Sp.ring_km == 300])
+# Future-fire placebo (15) and k-means weather regimes (16)
+Fu = pd.read_csv(F / "future_fire_placebo.csv"); display(Fu[Fu.ring_km == 300])
+display(pd.read_csv(F / "weather_regimes_summary.csv"))
+Wr = pd.read_csv(F / "weather_regimes.csv"); display(Wr[Wr.station == "Lahore"])
+# Wind-identified share (17): zero-fire share from upwind-minus-downwind coefficients only
+pd.read_csv(F / "wind_identified_share.csv")''',
 r'''for name in ["fig_fire_share_ci", "fig_placebo_coefficients", "fig_obs_vs_pred", "fig_wind_vs_fires_lahore", "fig_model_metrics"]:
     display(Image(filename=str(R / f"{name}.png"), width=900))''',
 r'''display(pd.read_csv(R / "worst_predicted_days.csv").head(10))

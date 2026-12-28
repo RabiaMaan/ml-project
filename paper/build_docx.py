@@ -17,7 +17,7 @@ from docx.shared import Pt, Mm, Emu
 SRC, FIGS, OUT = Path("paper/main.tex"), Path("paper/figs"), Path("docs/CS871_Final_Paper.docx")
 COLW = Mm(88.9)                                   # IEEE A4 column width; gutter 4.22 mm
 PNG = {"fig_shares.pdf": "fig_shares_col.png", "fig_timeseries.pdf": "fig_timeseries_col.png",
-       "fig_placebo.pdf": "fig_placebo.png", "fig_wind.pdf": "fig_wind.png"}
+       "fig_placebo.pdf": "fig_placebo.png", "fig_wind.pdf": "fig_wind.png", "fig_pi.pdf": "fig_pi.png"}
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 NBSP = "\u00a0"
 

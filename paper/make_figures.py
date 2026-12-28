@@ -111,3 +111,19 @@ for i, (vals, c, title) in enumerate(((wind_pct, BLUE, f"Origin of {LVL} hPa win
     ax.set_yticks([10, 20, 30]); ax.tick_params(axis="y", labelsize=6); ax.tick_params(axis="x", pad=-3); ax.grid(alpha=0.3)
     ax.spines["polar"].set_linewidth(0.5)
 plt.tight_layout(w_pad=1.2); save("fig_wind.pdf")
+
+# 5. Lahore daily 90% prediction intervals on one held-out winter (one column) -----------------------
+PIF = Path("results/final/daily_prediction_intervals.parquet")
+if PIF.exists():
+    G = pd.read_parquet(PIF)
+    G = G[(G.station == "Lahore") & (G.season == 2023)].set_index("date").reindex(pd.date_range("2023-10-01", "2024-01-31"))
+    fig, ax = plt.subplots(figsize=(COL1, 1.9))
+    ax.fill_between(G.index, G.pi90_lo, G.pi90_hi, color="#bcd3f2", lw=0, label="90% interval")
+    ax.plot(G.index, G.pred_ugm3, color=BLUE, lw=0.8, label="predicted")
+    ax.plot(G.index, G.pm25_mean, color=INK, lw=0.8, label="observed")
+    ax.set_ylabel("PM$_{2.5}$ (\u00b5g/m$^3$)"); ax.set_xlim(G.index[0], G.index[-1])
+    ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator()); ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d %b"))
+    ax.legend(ncol=3, loc="upper left", columnspacing=1.0, handlelength=1.4)
+    plt.tight_layout(); save("fig_pi.pdf")
+    inside = ((G.pm25_mean >= G.pi90_lo) & (G.pm25_mean <= G.pi90_hi))[G.pm25_mean.notna()]
+    print(f"Lahore 2023/24: 90% interval covers {100 * inside.mean():.1f}% of {len(inside)} days")

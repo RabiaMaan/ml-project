@@ -32,8 +32,13 @@ NBOOT = 50 if QUICK else 300
 def load_smog_table():
     """Smog-season station-days with complete fire features, plus derived model columns.
     Returns (df, FIRE, PLACEBO): upwind log1p counts/FRP and downwind log1p counts at HW degrees."""
+    return load_table()
+
+
+def load_table(months=None):
+    """As load_smog_table, for the smog season (months=None) or for the given calendar months."""
     df = pd.read_parquet("data/processed/station_day.parquet")
-    df = df[df.smog_season].copy()
+    df = df[df.smog_season if months is None else df.date.dt.month.isin(months)].copy()
     fire_cols = [c for c in df.columns if c.startswith("fire_")]
     df = df.dropna(subset=fire_cols).reset_index(drop=True)
     df["wdir_sin"] = np.sin(np.radians(df[f"wdir_from{LVL}"]))

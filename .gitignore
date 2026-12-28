@@ -16,3 +16,5 @@ data/processed/*
 
 # scratch copy a notebook run creates when opened outside a clone
 notebooks/ml-project/
+
+paper/build/

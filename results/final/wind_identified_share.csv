@@ -1,0 +1,25 @@
+coefficients,station,version,n,share_pct,lo,hi,share_loso_pct,interval_excludes_zero
+pooled,Lahore,contrast,662,19.24,5.47,29.44,19.43,True
+pooled,Lahore,conservative,662,0.74,-22.01,12.06,1.78,False
+pooled,Lahore,upwind only,662,18.55,10.45,26.72,19.03,True
+pooled,Islamabad,contrast,710,1.56,0.81,2.28,1.54,True
+pooled,Islamabad,conservative,710,0.86,0.04,1.45,0.83,True
+pooled,Islamabad,upwind only,710,1.64,1.04,2.49,1.63,True
+pooled,Peshawar,contrast,693,1.25,0.52,2.26,1.22,True
+pooled,Peshawar,conservative,693,0.84,0.13,1.49,0.79,True
+pooled,Peshawar,upwind only,693,1.43,0.75,2.32,1.42,True
+pooled,Karachi,contrast,555,13.28,8.25,19.19,13.31,True
+pooled,Karachi,conservative,555,7.87,1.76,11.84,7.85,True
+pooled,Karachi,upwind only,555,13.84,9.23,18.92,14.0,True
+city alone,Lahore,contrast,662,11.7,-4.2,24.78,10.97,False
+city alone,Lahore,conservative,662,3.3,-14.65,13.95,2.64,False
+city alone,Lahore,upwind only,662,18.17,9.8,25.88,17.74,True
+city alone,Islamabad,contrast,710,2.08,0.26,4.22,1.37,True
+city alone,Islamabad,conservative,710,1.27,-0.42,3.07,0.62,False
+city alone,Islamabad,upwind only,710,1.85,0.37,3.7,1.18,True
+city alone,Peshawar,contrast,693,2.09,0.5,4.16,1.88,True
+city alone,Peshawar,conservative,693,0.57,-0.84,2.38,0.83,False
+city alone,Peshawar,upwind only,693,1.31,0.15,3.43,1.69,True
+city alone,Karachi,contrast,555,4.55,-8.4,18.92,7.07,False
+city alone,Karachi,conservative,555,-4.32,-24.78,3.38,-2.15,False
+city alone,Karachi,upwind only,555,14.13,6.43,22.6,14.58,True

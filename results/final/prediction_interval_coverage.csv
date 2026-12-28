@@ -1,0 +1,5 @@
+station,days,cov_80_pct,mean_width_80_ugm3,cov_90_pct,mean_width_90_ugm3
+Islamabad,710,69.3,51.2,80.1,74.8
+Karachi,555,69.4,53.8,81.3,79.8
+Lahore,662,67.1,137.6,80.2,179.2
+Peshawar,693,70.0,103.3,82.1,138.6

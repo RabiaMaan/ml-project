@@ -1,0 +1,49 @@
+﻿=== Spring against the smog season ===
+                period   station  days  pm25  blh_mean_m  upwind_300km_per_day  days_with_upwind_fire_pct
+     spring (Apr-May) Islamabad   289  30.2  534.799988                   1.9                       10.4
+     spring (Apr-May)   Karachi   223  29.4  488.299988                   0.1                        3.6
+     spring (Apr-May)    Lahore   311  78.2  770.099976                  15.9                       64.6
+     spring (Apr-May)  Peshawar   310  46.6  752.799988                   2.9                       11.6
+smog season (Oct-Jan) Islamabad   710  81.6  230.500000                   2.6                        7.5
+smog season (Oct-Jan)   Karachi   555  78.6  427.100006                   5.8                       56.2
+smog season (Oct-Jan)    Lahore   662 213.2  273.500000                  23.8                       72.2
+smog season (Oct-Jan)  Peshawar   693 129.7  266.000000                   1.0                        7.4
+done ridge
+done lgbm
+
+=== Spring (Apr-May), leave-one-year-out: skill without / with fires and zero-fire share ===
+model   station    n  r2_weather  r2_fires  r2_gain  r2_gain_lo  r2_gain_hi  share_pct  share_lo  share_hi
+ridge       all 1133       0.567     0.576    0.009      -0.016       0.030     10.355     7.598    13.140
+ridge Islamabad  289       0.291     0.316    0.025      -0.015       0.067      2.057     1.219     3.025
+ridge   Karachi  223       0.162     0.145   -0.017      -0.064       0.025      0.712     0.271     1.275
+ridge    Lahore  311       0.288     0.314    0.026      -0.069       0.111     21.394    17.279    25.154
+ridge  Peshawar  310       0.157     0.171    0.014      -0.041       0.062      2.407     1.299     3.629
+ lgbm       all 1133       0.543     0.552    0.009      -0.004       0.022      6.165     4.147     7.955
+ lgbm Islamabad  289       0.237     0.263    0.026      -0.015       0.078      0.963     0.449     1.553
+ lgbm   Karachi  223       0.128     0.116   -0.012      -0.036       0.023      0.236    -0.286     0.697
+ lgbm    Lahore  311       0.263     0.287    0.024      -0.032       0.092     13.289     9.292    16.523
+ lgbm  Peshawar  310       0.090     0.105    0.014      -0.015       0.061      0.428    -0.023     1.067
+
+=== Ridge coefficients per SD of log fire count: upwind, downwind placebo, contrast ===
+(ring_km 0, lag -1 = sum over all rings and lags)
+period subset    n  ring_km  lag  upwind  upwind_lo  upwind_hi  downwind  downwind_lo  downwind_hi  contrast  contrast_lo  contrast_hi verdict
+spring    all 1133      150    0 -0.0012    -0.0211     0.0218    0.0063      -0.0190       0.0314   -0.0075      -0.0400       0.0248    FAIL
+spring    all 1133      150    1  0.0026    -0.0165     0.0220    0.0206      -0.0077       0.0470   -0.0180      -0.0538       0.0183    FAIL
+spring    all 1133      300    0  0.0190     0.0011     0.0360   -0.0203      -0.0383       0.0045    0.0393       0.0059       0.0630    PASS
+spring    all 1133      300    1  0.0005    -0.0159     0.0181    0.0021      -0.0215       0.0210   -0.0016      -0.0305       0.0264    FAIL
+spring    all 1133        0   -1  0.0550    -0.0272     0.1371    0.0352      -0.0762       0.1215    0.0198      -0.1238       0.1842    FAIL
+spring Lahore  311      150    0  0.0063    -0.0149     0.0251   -0.0070      -0.0284       0.0136    0.0133      -0.0184       0.0397    FAIL
+spring Lahore  311      150    1 -0.0022    -0.0204     0.0167   -0.0021      -0.0236       0.0209   -0.0001      -0.0331       0.0304    FAIL
+spring Lahore  311      300    0  0.0242     0.0028     0.0434    0.0136      -0.0235       0.0434    0.0106      -0.0283       0.0575    FAIL
+spring Lahore  311      300    1  0.0081    -0.0111     0.0312    0.0138      -0.0180       0.0411   -0.0058      -0.0412       0.0381    FAIL
+spring Lahore  311        0   -1  0.0734    -0.0157     0.1636    0.0429      -0.1301       0.1677    0.0305      -0.1476       0.2689    FAIL
+  smog    all 2620      150    0  0.0026    -0.0228     0.0281   -0.0330      -0.0614      -0.0055    0.0356      -0.0037       0.0781    FAIL
+  smog    all 2620      150    1 -0.0142    -0.0431     0.0157   -0.0150      -0.0396       0.0091    0.0008      -0.0382       0.0399    FAIL
+  smog    all 2620      300    0  0.0277     0.0069     0.0513   -0.0312      -0.0571      -0.0101    0.0589       0.0310       0.0909    PASS
+  smog    all 2620      300    1  0.0357     0.0110     0.0636   -0.0029      -0.0275       0.0161    0.0386       0.0050       0.0734    PASS
+  smog    all 2620        0   -1  0.0951    -0.0412     0.2334    0.0502      -0.0232       0.1122    0.0449      -0.1078       0.2049    FAIL
+  smog Lahore  662      150    0  0.0137    -0.0091     0.0338   -0.0262      -0.0477       0.0000    0.0398      -0.0017       0.0729    FAIL
+  smog Lahore  662      150    1  0.0066    -0.0146     0.0283   -0.0079      -0.0327       0.0205    0.0145      -0.0271       0.0494    FAIL
+  smog Lahore  662      300    0  0.0382     0.0128     0.0662    0.0079      -0.0257       0.0410    0.0303      -0.0067       0.0691    FAIL
+  smog Lahore  662      300    1  0.0353     0.0139     0.0602    0.0103      -0.0142       0.0347    0.0250      -0.0124       0.0651    FAIL
+  smog Lahore  662        0   -1  0.1309     0.0358     0.2384    0.1205       0.0015       0.2151    0.0104      -0.1576       0.1838    FAIL

@@ -1,0 +1,27 @@
+﻿Lahore, weather: silhouette by k = {2: 0.231, 3: 0.237, 4: 0.21, 5: 0.232, 6: 0.206, 7: 0.239, 8: 0.203} -> k = 7
+Lahore, weather + day of season: silhouette by k = {2: 0.254, 3: 0.269, 4: 0.222, 5: 0.228, 6: 0.238, 7: 0.202, 8: 0.209} -> k = 4
+Karachi, weather: silhouette by k = {2: 0.298, 3: 0.293, 4: 0.294, 5: 0.27, 6: 0.249, 7: 0.224, 8: 0.225} -> k = 4
+Karachi, weather + day of season: silhouette by k = {2: 0.279, 3: 0.282, 4: 0.284, 5: 0.248, 6: 0.259, 7: 0.248, 8: 0.238} -> k = 4
+
+=== Regimes for Lahore ===
+           regimes_from  regime  days  blh_mean_m  ws10       t2m        rh  day_of_season   pm25  upwind_median  n_high  n_low  pm25_high_fire  pm25_low_fire  ratio  dos_high  dos_low
+                weather       0    60  194.639999  1.58 12.710000 85.099998          86.28 288.69           10.0      27     33          279.45         262.02   1.07     78.78    92.42
+                weather       1   244  193.669998  1.55 12.950000 81.320000          82.07 264.81           19.0     121    123          263.59         232.30   1.13     73.69    90.32
+                weather       2   121  254.910004  2.33 15.530000 70.379997          72.78 167.58           49.0      58     63          167.11         147.01   1.14     73.14    72.44
+                weather       3    29  324.950012  2.86 16.030001 83.339996          71.38 141.40            3.0      14     15          129.80         115.40   1.12     56.21    85.53
+                weather       4    48  438.170013  1.95 26.420000 68.330002          16.42 163.26          136.0      24     24          193.18          86.91   2.22     24.12     8.71
+                weather       5     4  391.769989  2.75 13.170000 93.029999          95.00 129.36            0.5       2      2           98.60         127.63   0.77    104.50    85.50
+                weather       6   156  379.910004  1.63 24.549999 66.199997          21.75 169.76           98.5      78     78          180.92         127.34   1.42     27.17    16.33
+weather + day of season       0   220  390.459991  1.72 24.959999 67.269997          20.15 171.03          101.5     110    110          184.22         117.83   1.56     26.71    13.59
+weather + day of season       1   164  237.800003  2.26 14.580000 72.330002          77.49 179.33           46.0      81     83          171.65         165.58   1.04     72.48    82.37
+weather + day of season       2   249  186.929993  1.46 12.400000 83.180000          85.54 281.83           15.0     121    128          285.58         247.52   1.15     76.40    94.17
+weather + day of season       3    29  331.700012  2.86 15.520000 85.690002          75.86 135.82            3.0      13     16          126.08         109.59   1.15     61.69    87.38
+
+=== PM2.5 ratio, high-fire against low-fire days, within regimes (95% weekly block bootstrap) ===
+station            regimes_from  k  silhouette  days  pm25_ratio_high_vs_low_fire    lo    hi  downwind_ratio  downwind_lo  downwind_hi
+ Lahore              none (raw)  1         NaN   662                        0.923 0.811 1.033           0.798          NaN          NaN
+ Lahore                 weather  7       0.239   662                        1.250 1.143 1.357           1.127        1.034        1.221
+ Lahore weather + day of season  4       0.222   662                        1.243 1.133 1.369           1.160        1.033        1.284
+Karachi              none (raw)  1         NaN   555                        1.738 1.497 2.026           0.671          NaN          NaN
+Karachi                 weather  4       0.294   555                        1.305 1.195 1.419           1.061        0.954        1.215
+Karachi weather + day of season  4       0.284   555                        1.314 1.195 1.444           0.941        0.846        1.053
